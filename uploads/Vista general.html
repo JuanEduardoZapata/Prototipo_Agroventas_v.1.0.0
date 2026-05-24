@@ -1,0 +1,1841 @@
+<!DOCTYPE html>
+
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Agroventas — Vista General</title>
+<style>
+
+*{box-sizing:border-box;}
+html,body{margin:0;height:100%;overflow:hidden;}
+:root{
+  --font:"Segoe UI",Tahoma,Arial,sans-serif;
+  --mono:Consolas,"Courier New",monospace;
+  --ink:#1b2230;--muted:#6c7480;--dim:#98a1ac;
+  --blue:#1e6fb7;--blue2:#6bacd9;
+  --green:#5e9b2d;--amber:#c98a17;--red:#b03725;--purple:#6f43a4;
+  --line:#9098a0;--line2:#c8cdd4;
+}
+body{
+  font:12px/1.32 var(--font);color:var(--ink);
+  background:#1a1e24;
+  -webkit-font-smoothing:none;text-rendering:geometricPrecision;
+}
+
+/* ── WINDOW fills viewport ── */
+.window{width:100%;height:100vh;display:flex;flex-direction:column;background:#dce0e5;overflow:hidden;}
+
+/* ── SHELL: sidebar + main side by side, fills remaining height ── */
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);flex:1;min-height:0;background:#dce0e5;}
+
+/* ══════════════════════════ SIDEBAR ══════════════════════════ */
+.side{
+  display:flex;flex-direction:column;height:100%;
+  background:linear-gradient(180deg,#11161d 0%,#0d1219 40%,#0a0e14 70%,#080b10 100%);
+  color:#8e98a8;
+  border-right:1px solid #02060c;
+  box-shadow:inset -1px 0 0 #2e3845,inset -2px 0 0 #000b,1px 0 0 #ffffff08;
+  overflow:hidden;
+}
+.ws{
+  display:flex;align-items:center;gap:7px;
+  padding:7px 9px;margin:8px 8px 4px;
+  background:linear-gradient(180deg,#1a2230 0%,#101722 52%,#0b1017 100%);
+  border:1px solid #02060c;
+  box-shadow:0 0 0 1px #27313e inset,0 1px #ffffff12 inset,0 -1px #000c inset,0 3px 8px rgba(0,0,0,.28);
+  cursor:default;
+}
+.ws:hover{background:linear-gradient(180deg,#1f2937 0%,#121a25 52%,#0d1219 100%);}
+.ws-logo{
+  width:24px;height:24px;flex:0 0 24px;display:block;
+  filter:drop-shadow(0 -1px 0 #0008) drop-shadow(0 0 3px rgba(94,155,45,.38)) drop-shadow(0 0 7px rgba(94,155,45,.18));
+}
+.ws-copy{min-width:0;line-height:1.1;}
+.ws-n{font-size:12px;font-weight:600;color:#e4e8f4;line-height:1.15;}
+.ws-e{font-size:8.4px;color:#687586;margin-top:2px;text-transform:uppercase;letter-spacing:.45px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ws-chev{margin-left:auto;color:#3a4252;flex:0 0 auto;}
+.side-search{
+  height:22px;margin:0 8px 3px;padding:0 7px;
+  display:flex;align-items:center;gap:6px;
+  background:#060a0f;border:1px solid #02060c;
+  color:#4a5868;font-size:11.5px;
+  box-shadow:0 0 0 1px #202933 inset,inset 0 1px 3px rgba(0,0,0,.62),inset 0 -1px 0 #ffffff06;
+  cursor:default;
+}
+.kbd{
+  margin-left:auto;font-size:9px;color:#3d4858;
+  background:rgba(255,255,255,.04);
+  border:1px solid rgba(255,255,255,.07);padding:0 4px;letter-spacing:.3px;
+}
+.side-scroll{flex:1;overflow:hidden auto;padding-bottom:6px;}
+.side-scroll::-webkit-scrollbar{width:3px;}
+.side-scroll::-webkit-scrollbar-track{background:transparent;}
+.side-scroll::-webkit-scrollbar-thumb{background:#ffffff12;}
+.ss{
+  display:flex;align-items:center;
+  margin:6px 8px 1px;padding:4px 3px 3px;
+  border-bottom:1px solid #1c2430;
+}
+.ss span{font-size:9px;text-transform:uppercase;letter-spacing:1.6px;color:#4a5668;font-weight:700;}
+.navlist{list-style:none;margin:0;padding:0 5px;}
+.nav{
+  display:flex;align-items:center;gap:7px;
+  padding:4px 8px;color:#8a98b0;font-size:11.5px;
+  white-space:nowrap;cursor:default;position:relative;
+  border-left:2px solid transparent;
+}
+.nav:hover{background:#ffffff08;color:#d0d8e8;}
+.nav.active{
+  background:linear-gradient(90deg,#5e9b2d26 0%,#5e9b2d14 60%,#5e9b2d08 100%);
+  color:#e8f0ff;font-weight:600;
+  border-left-color:#5e9b2d;padding-left:6px;
+}
+.nav svg{width:13px;height:13px;flex:0 0 13px;color:#4a5668;transition:color .1s;}
+.nav:hover svg{color:#7a8898;}
+.nav.active svg{color:#89bf55;}
+.pill{
+  margin-left:auto;background:#5e9b2d26;color:#89bf55;
+  font-size:9.5px;padding:1px 6px;font-weight:700;letter-spacing:.2px;
+}
+.pill.amber-pill{background:#c98a1728;color:#e0a840;}
+.pill.red-pill{background:#b0372528;color:#e07060;}
+.cnt{margin-left:auto;color:#4a5868;font-size:10px;font-variant-numeric:tabular-nums;}
+.live-dot{
+  width:5px;height:5px;border-radius:50%;flex:0 0 5px;
+  background:#67b34c;
+  box-shadow:0 0 5px rgba(103,179,76,.8);
+  margin-left:auto;
+}
+.beta-tag{
+  margin-left:auto;font-size:8.5px;font-weight:700;
+  background:linear-gradient(#c98a1730,#c98a1710);
+  border:1px solid #c98a1740;color:#d09830;
+  padding:0 4px;height:14px;display:inline-grid;place-items:center;letter-spacing:.3px;
+}
+.pin{
+  display:flex;align-items:center;gap:7px;
+  padding:3px 8px;color:#7a8aa0;font-size:11px;cursor:default;
+}
+.pin:hover{background:#ffffff08;color:#c0cad8;}
+.sw{width:8px;height:8px;flex:0 0 8px;border:1px solid rgba(0,0,0,.3);}
+.pmeta{margin-left:auto;color:#4a5868;font-size:10px;font-variant-numeric:tabular-nums;}
+.side-sep{height:1px;background:linear-gradient(90deg,transparent,#1c2430 20%,#1c2430 80%,transparent);margin:4px 8px;}
+
+/* ── SIDEBAR FOOTER ── */
+.side-foot{
+  border-top:1px solid #02060c;
+  box-shadow:0 0 0 1px #202933 inset,0 1px #ffffff0c inset,0 -1px #000c inset;
+}
+.info-card{
+  padding:10px 10px 12px;
+  background:linear-gradient(180deg,#0c1118,#080d12);
+}
+.info-top{display:flex;align-items:center;gap:8px;}
+.info-mark{
+  width:20px;height:20px;flex:0 0 20px;
+  display:grid;place-items:center;
+  background:linear-gradient(#1a2a1a,#0e1a0e);
+  border:1px solid #1a3018;color:#67b34c;
+}
+.info-title{color:#dce8f4;font-size:12px;font-weight:700;line-height:1.15;}
+.info-sub{color:#6a7888;font-size:10px;margin-top:2px;}
+.info-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:9px;}
+.info-stat{
+  min-width:0;padding:5px 5px 4px;
+  border:1px solid #10181f;
+  background:linear-gradient(180deg,#0e1620,#0a1018);
+  box-shadow:0 1px #ffffff06 inset;
+}
+.info-stat small{display:block;color:#5a6878;font-size:8.5px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+.info-stat b{color:#c8d8e8;font-size:11px;font-weight:700;}
+.info-note{
+  margin-top:8px;display:flex;align-items:center;gap:6px;
+  color:#6a7888;font-size:10px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.info-dot{
+  width:7px;height:7px;flex:0 0 7px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#90e070,#4c9830);
+  box-shadow:0 0 0 1px #1a3810,0 0 7px rgba(90,180,60,.75);
+}
+
+/* ══════════════════════════ MAIN AREA ══════════════════════════ */
+.main{
+  min-width:0;display:flex;flex-direction:column;
+  background:#dce0e5;overflow:hidden;height:100%;
+}
+
+/* ── PAGE HEADER ── */
+.pageheader{
+  flex:0 0 auto;
+  height:44px;display:flex;justify-content:space-between;align-items:center;
+  padding:0 10px;
+  border-bottom:1px solid #02060c;
+  background:linear-gradient(180deg,#161d26 0%,#121a24 52%,#0d131a 100%);
+  box-shadow:0 0 0 1px #27313e inset,0 1px #ffffff12 inset,0 -1px #000c inset,0 3px 8px rgba(0,0,0,.28);
+}
+.page-crumbs{
+  display:flex;align-items:center;gap:7px;height:100%;
+  font-size:11px;color:#9aa8b8;
+  overflow:hidden;white-space:nowrap;
+}
+.page-crumbs .okmark{color:#78c060;font-size:10px;}
+.page-crumbs .sep{color:#3a4858;font-size:12px;}
+.page-crumbs .crumb{color:#7a8898;cursor:default;}
+.page-crumbs .crumb:hover{color:#b0bcd0;}
+.page-crumbs .here{color:#e8f0ff;font-weight:700;text-shadow:0 -1px #000;}
+.page-actions{display:flex;align-items:center;gap:6px;height:100%;white-space:nowrap;}
+.hdr-sep{width:1px;height:18px;background:#ffffff10;margin:0 2px;}
+
+/* ── BUTTONS ── */
+.btn{
+  height:22px;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  border:1px solid #8c95a0;
+  background:linear-gradient(180deg,#ffffff 0%,#f2f5f7 42%,#e7ebef 64%,#d8dee4 76%,#c8d0d8 100%);
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset;
+  color:#1c2028;font:600 11px/1 var(--font);padding:0 9px;
+  white-space:nowrap;text-shadow:0 1px #fff8;cursor:default;
+}
+.btn.primary{
+  color:#fff;border-color:#274d14;
+  background:linear-gradient(180deg,#9fca68 0%,#78ad42 40%,#5e9b2d 62%,#4c8525 74%,#2f5f18 100%);
+  text-shadow:0 -1px #0009;box-shadow:0 1px #ffffff30 inset,0 -1px #0004 inset;
+}
+.btn.ghost{background:transparent;border-color:transparent;box-shadow:none;text-shadow:none;}
+.btn.icon{width:26px;padding:0;position:relative;}
+.btn.loading{opacity:.7;cursor:wait;}
+.pageheader .btn{
+  border:1px solid #020406 !important;border-top-color:#ffffff18 !important;
+  background:linear-gradient(180deg,#ffffff12,#00000050) !important;
+  color:#d8e4f0 !important;text-shadow:0 -1px #0008 !important;
+  box-shadow:0 1px #ffffff14 inset,0 -1px #000c inset !important;
+}
+.pageheader .btn:hover{background:linear-gradient(180deg,#ffffff1a,#00000040) !important;}
+.pageheader .btn.ghost{
+  background:transparent !important;border-color:rgba(255,255,255,.15) !important;
+  box-shadow:none !important;color:#a0b0c0 !important;
+}
+.pageheader .btn.ghost:hover{background:rgba(255,255,255,.06) !important;color:#c8d8e8 !important;}
+.pageheader .btn.primary{
+  background:linear-gradient(180deg,#9fca68 0%,#78ad42 40%,#5e9b2d 62%,#4c8525 74%,#2f5f18 100%) !important;
+  border-color:#274d14 !important;color:#fff !important;
+}
+.pageheader .btn{padding:0 10px;}
+.pageheader .btn.icon{width:26px;padding:0;}
+
+/* Notification bell dot */
+.dot-alert{
+  position:absolute;top:-3px;right:-3px;
+  width:8px;height:8px;border-radius:50%;
+  background:linear-gradient(135deg,#ef8070,#c03020);
+  border:1px solid #6c1008;
+  box-shadow:0 0 4px rgba(192,48,32,.7);
+}
+
+/* User pill */
+.userpill{
+  height:26px;display:flex;align-items:center;gap:7px;
+  padding:2px 8px 2px 3px;
+  white-space:nowrap;cursor:default;
+}
+.pageheader .userpill{
+  border:1px solid #020406 !important;border-top-color:#ffffff18 !important;
+  background:linear-gradient(180deg,#ffffff10,#00000050) !important;
+  box-shadow:0 1px #ffffff14 inset,0 -1px #000c inset !important;
+  padding:0 8px 0 3px !important;
+}
+.pageheader .userpill:hover{background:linear-gradient(180deg,#ffffff18,#00000040) !important;}
+.av-mini{
+  width:20px;height:20px;display:inline-grid;place-items:center;
+  color:#fff;
+  background:linear-gradient(180deg,#9fca68 0%,#78ad42 40%,#5e9b2d 62%,#4c8525 74%,#2f5f18 100%);
+  border:1px solid #274d14;font-weight:800;font-size:10px;
+  box-shadow:0 1px #ffffff60 inset;flex:0 0 20px;
+}
+.userpill .name{display:block;font-weight:700;line-height:1.05;font-size:11.5px;color:#e8f0ff;}
+.userpill .role{display:block;font-size:10px;color:#8098b0;line-height:1.05;}
+
+/* ── PAGE BODY ── */
+.page-body{
+  flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;
+  padding:12px 14% 12px;
+}
+.page-body::-webkit-scrollbar{width:6px;}
+.page-body::-webkit-scrollbar-track{background:#d0d4d9;}
+.page-body::-webkit-scrollbar-thumb{background:#9098a0;}
+
+/* ── BENTO (main container) ── */
+.bento{
+  display:flex;flex-direction:column;
+  gap:0;width:100%;
+  border:1px solid #a5afb9;background:#fff;overflow:visible;
+  box-shadow:0 1px 0 #f0f4f8 inset,0 -1px 0 #d4dae0 inset,0 1px 3px rgba(20,28,38,.14);
+}
+.bento>.panel{border:none;box-shadow:none;border-top:1px solid #a5afb9;}
+.bento>.panel:first-child{border-top:none;}
+.bento>.notif-row{border-top:1px solid #a5afb9;padding:8px;gap:8px;}
+.bento .notif-card{border-color:#c8d0da;box-shadow:none;}
+
+/* ── PANEL ── */
+.panel{
+  background:#fff;border:1px solid #a5afb9;overflow:visible;
+  box-shadow:0 1px 0 #f0f4f8 inset,0 -1px 0 #d4dae0 inset,0 1px 3px rgba(20,28,38,.14);
+  min-width:0;display:flex;flex-direction:column;
+}
+.panel.status-amber{border-left:3px solid #c98a17;}
+.panel.status-red  {border-left:3px solid #b03725;}
+.head{
+  padding:5px 8px;min-height:34px;
+  background:linear-gradient(180deg,#f4f6f9,#eaecf0 50%,#e2e6ea 51%,#d8dce2);
+  border-bottom:1px solid #a5afb9;
+  display:flex;align-items:flex-end;justify-content:space-between;
+}
+.head.amber-head{background:linear-gradient(180deg,#fef8e8,#f5ebb0 50%,#eedd98 51%,#e2ce80);border-bottom-color:#c8a030;}
+.head.red-head  {background:linear-gradient(180deg,#fef0ee,#f4c8be 50%,#eaaea0 51%,#e09080);border-bottom-color:#bf6858;}
+.head h3{font-size:12px;font-weight:700;color:#1a2028;margin:0 0 1px;}
+.sub{font-size:10px;color:#6c7480;}
+.body{padding:7px;overflow:visible;}
+
+/* ── BADGES ── */
+.badge{
+  display:inline-flex;align-items:center;gap:3px;
+  height:18px;padding:0 6px;font:600 10.5px var(--font);
+  background:linear-gradient(180deg,#ececec,#dadcde);
+  border:1px solid #a8acb2;color:#3a4250;white-space:nowrap;
+}
+.badge.blue  {background:linear-gradient(180deg,#d8eaf8,#b0d0e8);border-color:#6898c8;color:#0c3880;}
+.badge.green {background:linear-gradient(180deg,#d0e8c0,#aad090);border-color:#60983c;color:#1e4c14;}
+.badge.amber {background:linear-gradient(180deg,#f0e4a4,#d8c460);border-color:#a07820;color:#5a3800;}
+.badge.red   {background:linear-gradient(180deg,#f0d4ce,#d8a898);border-color:#ac6c62;color:#641818;}
+.dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+/* stock chips */
+.sbadge{font:700 11px var(--mono);color:#1b2230;}
+.sbadge.g,.sbadge.a,.sbadge.r{background:none;border:none;color:#1b2230;}
+
+/* inline row alerts */
+.ialert{display:inline-flex;align-items:center;gap:3px;height:16px;padding:0 5px;font:600 9.5px var(--font);white-space:nowrap;}
+.ialert.a{background:linear-gradient(180deg,#f0e4a4,#d8c460);border:1px solid #a07820;color:#5a3800;}
+.ialert.r{background:linear-gradient(180deg,#f0d4ce,#d8a898);border:1px solid #ac6c62;color:#641818;}
+
+/* ── INPUTS ── */
+.label{margin:0 0 4px;color:#6c7480;font-size:9.5px;text-transform:uppercase;letter-spacing:.6px;}
+.field{
+  height:22px;background:linear-gradient(180deg,#ffffff,#fcfdfe);
+  border:1px solid #8c95a0;
+  padding:0 6px;font:12px var(--font);color:#1c2028;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset,inset 0 1px 2px rgba(0,0,0,.08);
+  width:100%;outline:none;
+}
+.field:focus{border-color:#4d83bf;box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset,inset 0 1px 2px rgba(0,0,0,.08),0 0 0 2px rgba(66,133,244,.18);}
+textarea.field{height:44px;resize:none;padding:4px 6px;font:12px var(--font);}
+select.field{
+  appearance:none;-webkit-appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236c7480' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 6px center;padding-right:20px;cursor:default;
+}
+.qinput{height:20px;width:54px;background:linear-gradient(180deg,#ffffff,#fcfdfe);border:1px solid #8c95a0;padding:0 5px;font:12px var(--font);color:#1c2028;text-align:right;box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset,inset 0 1px 2px rgba(0,0,0,.08);outline:none;}
+.qinput:focus{border-color:#4d83bf;box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset,inset 0 1px 2px rgba(0,0,0,.08),0 0 0 2px rgba(66,133,244,.18);}
+.qinput.warn{border-color:#c98a17;background:#fffdf5;}
+.pinput{height:20px;width:82px;background:linear-gradient(180deg,#ffffff,#fcfdfe);border:1px solid #8c95a0;padding:0 5px;font:11.5px var(--font);color:#1c2028;text-align:right;box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset,inset 0 1px 2px rgba(0,0,0,.08);outline:none;}
+.pinput:focus{border-color:#4d83bf;box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset,inset 0 1px 2px rgba(0,0,0,.08),0 0 0 2px rgba(66,133,244,.18);}
+.pinput.below{border-color:#c98a17;color:#7a4800;background:#fffbf0;}
+
+/* toggle */
+.toggle{width:34px;height:15px;border:1px solid #7c848e;background:linear-gradient(#c2cad6,#e5eaf1);box-shadow:0 1px 1px #0002 inset;position:relative;display:inline-block;cursor:default;flex:0 0 auto;}
+.toggle::after{content:"";position:absolute;top:1px;left:1px;width:11px;height:11px;border:1px solid #647180;background:linear-gradient(#fff,#dadee0);}
+.toggle.on{background:linear-gradient(var(--blue2),var(--blue));border-color:#274d14;}
+.toggle.on::after{left:20px;}
+
+/* ── TABLE ── */
+.tablewrap{overflow:auto;border:1px solid #8c95a0;box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset;}
+.tablewrap::-webkit-scrollbar{height:6px;width:6px;}
+.tablewrap::-webkit-scrollbar-track{background:#f0f2f4;}
+.tablewrap::-webkit-scrollbar-thumb{background:#9098a0;}
+.table{width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap;background:#fff;}
+.table th{padding:5px 8px;text-align:left;border-right:1px solid #c0c8d2;border-bottom:1px solid #828c97;background:linear-gradient(180deg,#f8fafb,#dde4ec);text-shadow:0 1px #fff;font-weight:700;position:sticky;top:0;z-index:1;}
+.table td{padding:4px 8px;border-right:1px solid #e4e8ef;border-bottom:1px solid #e8ecf2;vertical-align:middle;}
+.table tr:nth-child(even) td{background:#f8fafb;}
+.table tr:hover td{background:linear-gradient(180deg,#ebf3f9,#d4e8f4);}
+.num{text-align:right;font-variant-numeric:tabular-nums;}
+.pname{font-weight:600;font-size:11px;display:block;}
+.pcode{font:700 9.5px var(--mono);color:#a0a8b0;display:block;margin-top:1px;}
+
+/* ── TOTALS BAR (merged Resumen) ── */
+.totals-bar{
+  display:flex;align-items:stretch;
+  border-top:2px solid #b0b8c2;
+  background:linear-gradient(180deg,#f4f6f9,#eaecf0 50%,#e2e6ea 51%,#d8dce2);
+}
+.titem{
+  flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:5px 10px;border-right:1px solid #c0c8d2;
+}
+.titem:last-child{border-right:0;}
+.titem .tlbl{font-size:9.5px;color:#6c7480;text-transform:uppercase;letter-spacing:.6px;}
+.titem .tval{font:700 12px/1.3 var(--font);color:#1b2230;font-variant-numeric:tabular-nums;margin-top:1px;}
+.titem.ttotal{
+  flex:0 0 auto;padding:5px 16px;
+  background:linear-gradient(180deg,#eef3f8,#d0dfe8 50%,#c4d4e0 51%,#b8cad8);
+  border-left:1px solid #9aaab8;
+}
+.titem.ttotal .tlbl{font-weight:700;color:#3d4450;}
+.titem.ttotal .tval{font-size:16px;font-weight:800;}
+
+/* ── IVA BAR ── */
+.iva-bar{display:flex;align-items:center;gap:8px;padding:6px 8px;background:linear-gradient(180deg,#f7f9fa,#eff2f5);border-top:1px solid #c8cdd4;font-size:11px;color:#3d4450;}
+
+/* ── CLIENT CHIP ── */
+.ccip{display:inline-flex;align-items:center;gap:6px;height:22px;padding:0 7px;background:linear-gradient(180deg,#d8edf9 0%,#c3dff0 42%,#b6d6ea 64%,#a8cce4 100%);border:1px solid #7ea4c6;color:#0a3070;font-size:11px;white-space:nowrap;box-shadow:0 0 0 1px #e6f1f8 inset,0 1px #ffffffa8 inset,0 -1px #84adcc inset;}
+.ccip .cx{color:#4070a8;font-size:13px;line-height:1;margin-left:2px;cursor:default;}
+.ccip .cx:hover{color:#b03725;}
+
+/* ── FILTER CHIPS ── */
+.fchips{display:flex;align-items:center;gap:4px;padding:5px 8px 5px;border-bottom:1px solid #e8ecf2;}
+.fchip{
+  height:20px;display:inline-flex;align-items:center;gap:4px;
+  padding:0 8px;font:600 10.5px var(--font);cursor:default;
+  border:1px solid #8c95a0;
+  background:linear-gradient(180deg,#ffffff 0%,#f2f5f7 42%,#e7ebef 64%,#d8dee4 76%,#c8d0d8 100%);
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset;
+  color:#3d4450;white-space:nowrap;
+}
+.fchip:hover{background:linear-gradient(180deg,#f3f6f9 0%,#e9eef3 42%,#dde4eb 64%,#d0d8e0 76%,#c0ccd4 100%);}
+.fchip.active{
+  background:linear-gradient(180deg,#dcecf9 0%,#c5ddef 42%,#b1cfe5 64%,#98c0da 76%,#88b4d0 100%);
+  border-color:#7ea4c6;color:#0c3070;box-shadow:0 0 0 1px #e6f1f8 inset,0 1px #ffffffa8 inset,0 -1px #84adcc inset;
+}
+.fchip svg{opacity:.6;}
+.fchips-label{font-size:10px;color:#98a1ac;margin-right:2px;}
+
+/* ── DATE PICKER ── */
+.dp-wrap{position:relative;}
+.dp-row{display:flex;gap:3px;align-items:stretch;}
+.dp-display{
+  flex:1;height:22px;background:linear-gradient(180deg,#ffffff,#fcfdfe);
+  border:1px solid #8c95a0;
+  padding:0 6px;font:12px var(--font);color:#1c2028;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset,inset 0 1px 2px rgba(0,0,0,.08);
+  outline:none;cursor:default;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.dp-btn{
+  height:22px;width:24px;flex:0 0 24px;
+  border:1px solid #8c95a0;
+  background:linear-gradient(180deg,#f6f8fa 0%,#edf1f4 42%,#e3e8ed 64%,#d8dce2 76%,#ccd2d8 100%);
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset;
+  display:inline-grid;place-items:center;cursor:default;color:#4a5668;
+}
+.dp-btn:hover{background:linear-gradient(180deg,#edf2f6 0%,#e1e8ef 42%,#d5dde5 64%,#c8d0d8 76%,#bcc8d0 100%);}
+.dp-popup{
+  display:none;position:absolute;top:calc(100% + 2px);left:0;z-index:300;
+  background:#fff;border:1px solid #8c95a0;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset,0 4px 16px rgba(0,0,0,.24);
+  width:212px;overflow:hidden;
+}
+.dp-popup.open{display:block;}
+.dp-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:5px 6px;border-bottom:1px solid #d8dce2;
+  background:linear-gradient(180deg,#f4f6f9,#eaecf0 50%,#e2e6ea 51%,#d8dce2);
+}
+.dp-nav{
+  height:20px;width:22px;border:1px solid #8c95a0;
+  background:linear-gradient(180deg,#ffffff 0%,#f2f5f7 42%,#e7ebef 64%,#d8dee4 76%,#c8d0d8 100%);
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset;
+  display:inline-grid;place-items:center;cursor:default;color:#3d4450;font-size:10px;
+}
+.dp-nav:hover{background:linear-gradient(180deg,#edf2f6 0%,#e1e8ef 42%,#d5dde5 64%,#c8d0d8 76%,#bcc8d0 100%);}
+.dp-mth{font-size:11px;font-weight:700;color:#1b2230;}
+.dp-grid{display:grid;grid-template-columns:repeat(7,1fr);padding:4px;}
+.dp-dow{
+  padding:3px 0;text-align:center;
+  font-size:9px;font-weight:700;color:#98a1ac;text-transform:uppercase;
+}
+.dp-day{
+  padding:3px 0;text-align:center;font-size:11px;color:#3d4450;cursor:default;
+}
+.dp-day:not(.dp-empty):hover{background:#eef4fa;color:#1e6fb7;}
+.dp-day.dp-sel{
+  background:linear-gradient(180deg,#348ed0,#1e6fb7);
+  color:#fff;font-weight:700;
+}
+.dp-day.dp-empty{color:transparent;pointer-events:none;}
+
+/* ── UTILS ── */
+.stack{display:flex;flex-direction:column;gap:7px;}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.split-3-2{display:grid;grid-template-columns:3fr 2fr;gap:8px;}
+.row{display:flex;align-items:center;gap:6px;}
+.muted{color:#6c7480;}
+.sep{color:#98a1ac;}
+.small-icon{height:22px;width:24px;display:inline-flex;align-items:center;justify-content:center;border:1px solid #8c95a0;background:linear-gradient(180deg,#ffffff 0%,#f2f5f7 42%,#e7ebef 64%,#d8dee4 76%,#c8d0d8 100%);box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset;color:#1c2028;flex:0 0 24px;cursor:default;}
+
+/* ── NOTIFICATION CARDS ── */
+.notif-row{display:flex;gap:8px;}
+.notif-card{
+  flex:1;display:flex;align-items:flex-start;gap:10px;
+  padding:9px 11px;background:#fff;
+  border:1px solid #a5afb9;border-left-width:4px;
+  box-shadow:0 1px 3px rgba(20,28,38,.1);min-width:0;
+}
+.notif-card.amber{border-left-color:#c98a17;}
+.notif-card.red  {border-left-color:#b03725;}
+.notif-ico{
+  width:26px;height:26px;flex:0 0 26px;border-radius:50%;
+  display:grid;place-items:center;margin-top:1px;
+}
+.notif-ico.amber{background:linear-gradient(180deg,#f0e4a4,#d8c460);border:1px solid #a07820;color:#5a3800;}
+.notif-ico.red  {background:linear-gradient(180deg,#f0d4ce,#d8a898);border:1px solid #ac6c62;color:#641818;}
+.notif-title{font-size:11.5px;font-weight:700;color:#1b2230;margin-bottom:3px;}
+.notif-sub{font-size:10.5px;color:#6c7480;line-height:1.45;}
+
+/* Blue ialert (facturación match) */
+.ialert.b{background:linear-gradient(180deg,#d8eaf8,#b0d0e8);border:1px solid #6898c8;color:#0c3070;}
+
+/* IVA rate indicator */
+.iva-pct{
+  display:none;vertical-align:middle;margin-right:4px;
+  font:700 9px var(--mono);color:#c98a17;white-space:nowrap;
+}
+.iva-on .iva-pct{display:inline;}
+
+/* ── FOOTER ── */
+.footer{
+  flex:0 0 auto;height:21px;padding:0 10px;
+  border-top:1px solid #a5afb9;
+  background:linear-gradient(180deg,#dce0e4,#c8ccd2);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65);
+  display:flex;align-items:center;
+  color:#3d4450;font-size:10.5px;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   PC POLISH PASS — Agro Matte UI
+   Desktop only: shell, panels, product table, buttons, borders.
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --agv-green:#5e9b2d;
+  --agv-green-hi:#9fca68;
+  --agv-green-mid:#78ad42;
+  --agv-green-dark:#2f5f18;
+  --matte-dark-border:#02060c;
+  --matte-dark-line:#27313e;
+  --matte-light-border:#8c95a0;
+  --matte-light-line:#d7dde4;
+  --matte-light-shadow:#b4bcc6;
+}
+
+/* Shell: same structure, cleaner green-accented native feel */
+.side{
+  background:
+    radial-gradient(circle at 20% 0%,rgba(94,155,45,.08),transparent 26%),
+    linear-gradient(180deg,#11161d 0%,#0d1219 42%,#090d13 100%);
+}
+.ws{
+  background:linear-gradient(180deg,#1a2230 0%,#121a25 48%,#0b1017 100%);
+  border:1px solid var(--matte-dark-border);
+  box-shadow:
+    0 0 0 1px var(--matte-dark-line) inset,
+    0 1px rgba(255,255,255,.075) inset,
+    0 -1px rgba(0,0,0,.78) inset,
+    0 2px 7px rgba(0,0,0,.24);
+}
+.ws-logo{
+  width:25px;height:25px;
+  filter:
+    drop-shadow(0 -1px 0 #0009)
+    drop-shadow(0 0 4px rgba(94,155,45,.42))
+    drop-shadow(0 0 9px rgba(94,155,45,.20));
+}
+.nav{
+  transition:background .12s,color .12s,border-color .12s;
+}
+.nav.active{
+  background:
+    linear-gradient(90deg,rgba(94,155,45,.30) 0%,rgba(94,155,45,.13) 58%,rgba(94,155,45,.04) 100%);
+  border-left-color:#78ad42;
+  box-shadow:inset 1px 0 0 rgba(159,202,104,.45);
+}
+.nav.active svg{color:#9fca68;}
+.pill{
+  background:linear-gradient(180deg,rgba(159,202,104,.24),rgba(94,155,45,.16));
+  border:1px solid rgba(94,155,45,.30);
+  color:#a8d878;
+  box-shadow:0 1px rgba(255,255,255,.08) inset;
+}
+.pageheader{
+  background:
+    radial-gradient(circle at 100% 0%,rgba(94,155,45,.06),transparent 28%),
+    linear-gradient(180deg,#161d26 0%,#121a24 50%,#0d131a 100%);
+  box-shadow:
+    0 0 0 1px var(--matte-dark-line) inset,
+    0 1px rgba(255,255,255,.075) inset,
+    0 -1px rgba(0,0,0,.78) inset,
+    0 2px 7px rgba(0,0,0,.24);
+}
+.page-crumbs .okmark{color:#8cc45a;}
+.page-crumbs .here{color:#f0f5ec;}
+
+/* Desktop canvas: centered, less stretched, more deliberate */
+.page-body{
+  padding:14px clamp(20px,10vw,150px) 14px;
+  background:
+    radial-gradient(circle at 50% -120px,rgba(255,255,255,.32),transparent 28%),
+    #dce0e5;
+}
+.bento{
+  max-width:1220px;
+  margin:0 auto;
+  border:1px solid var(--matte-light-border);
+  box-shadow:
+    0 0 0 1px var(--matte-light-line) inset,
+    0 1px #ffffff inset,
+    0 -1px var(--matte-light-shadow) inset,
+    0 2px 7px rgba(20,28,38,.16);
+}
+
+/* Standardized light matte components */
+.panel{
+  border:1px solid var(--matte-light-border);
+  box-shadow:
+    0 0 0 1px var(--matte-light-line) inset,
+    0 1px #ffffff inset,
+    0 -1px var(--matte-light-shadow) inset,
+    0 1px 4px rgba(20,28,38,.11);
+}
+.bento>.panel{border-top:1px solid var(--matte-light-border);}
+.head{
+  min-height:38px;
+  padding:7px 10px 6px;
+  background:linear-gradient(180deg,#f7f9fb 0%,#edf1f4 44%,#e3e8ed 68%,#d8dde3 100%);
+  border-bottom:1px solid var(--matte-light-border);
+  box-shadow:0 1px #ffffff inset,0 -1px #c4ccd5 inset;
+}
+.head h3{font-size:12.3px;letter-spacing:.05px;color:#141b24;}
+.sub{color:#68727e;}
+
+/* Buttons: smoother matte transitions, green primary */
+.btn{
+  border:1px solid var(--matte-light-border);
+  background:linear-gradient(180deg,#ffffff 0%,#f4f6f8 38%,#e8edf1 63%,#d8dee4 78%,#c8d0d8 100%);
+  box-shadow:
+    0 0 0 1px var(--matte-light-line) inset,
+    0 1px #ffffff inset,
+    0 -1px var(--matte-light-shadow) inset;
+}
+.btn.primary,
+.pageheader .btn.primary{
+  border-color:#274d14 !important;
+  background:linear-gradient(180deg,#a7d06f 0%,#8bbb55 38%,#6fa83b 62%,#568f2b 78%,#2f5f18 100%) !important;
+  box-shadow:0 1px rgba(255,255,255,.28) inset,0 -1px rgba(0,0,0,.25) inset !important;
+  color:#fff !important;
+}
+.pageheader .btn{
+  background:linear-gradient(180deg,#202a36 0%,#151d28 52%,#0d1219 100%) !important;
+  border-color:#02060c !important;
+  box-shadow:0 0 0 1px #27313e inset,0 1px rgba(255,255,255,.08) inset,0 -1px rgba(0,0,0,.70) inset !important;
+}
+.av-mini{
+  background:linear-gradient(180deg,#a7d06f 0%,#8bbb55 38%,#6fa83b 62%,#568f2b 78%,#2f5f18 100%);
+  border-color:#274d14;
+}
+
+/* Inputs and picker: light version of the matte border system */
+.field,.dp-display,.qinput,.pinput{
+  border:1px solid var(--matte-light-border);
+  background:linear-gradient(180deg,#fff,#fcfdfe);
+  box-shadow:
+    0 0 0 1px var(--matte-light-line) inset,
+    0 1px #ffffff inset,
+    0 -1px var(--matte-light-shadow) inset,
+    inset 0 1px 2px rgba(0,0,0,.07);
+}
+.field:focus,.dp-display:focus,.qinput:focus,.pinput:focus{
+  border-color:#6c9b54;
+  box-shadow:
+    0 0 0 1px var(--matte-light-line) inset,
+    0 1px #ffffff inset,
+    0 -1px var(--matte-light-shadow) inset,
+    inset 0 1px 2px rgba(0,0,0,.07),
+    0 0 0 2px rgba(94,155,45,.18);
+}
+.dp-btn,.small-icon,.fchip,.dp-nav{
+  border:1px solid var(--matte-light-border);
+  background:linear-gradient(180deg,#ffffff 0%,#f4f6f8 38%,#e8edf1 63%,#d8dee4 78%,#c8d0d8 100%);
+  box-shadow:
+    0 0 0 1px var(--matte-light-line) inset,
+    0 1px #ffffff inset,
+    0 -1px var(--matte-light-shadow) inset;
+}
+.dp-btn:hover,.small-icon:hover,.fchip:hover,.dp-nav:hover{
+  background:linear-gradient(180deg,#f7faf7 0%,#edf3ea 42%,#e1ebdc 66%,#d3dfcf 100%);
+}
+.dp-popup{
+  border:1px solid var(--matte-light-border);
+  box-shadow:
+    0 0 0 1px var(--matte-light-line) inset,
+    0 1px #ffffff inset,
+    0 -1px var(--matte-light-shadow) inset,
+    0 5px 18px rgba(20,28,38,.24);
+}
+
+/* Green-first interaction states; blue stays only for informational accents */
+.ccip{
+  background:linear-gradient(180deg,#e4f0dc 0%,#d2e6c5 45%,#bfd8ae 100%);
+  border-color:#82a96a;
+  color:#1e4c14;
+  box-shadow:0 0 0 1px #eef7e8 inset,0 1px #ffffffb8 inset,0 -1px #9fbf8a inset;
+}
+.ccip .cx{color:#4c7e31;}
+.fchip.active,.badge.blue{
+  background:linear-gradient(180deg,#d8ebce 0%,#c2ddaF 45%,#a8cc92 100%);
+  border-color:#6fa050;color:#1e4c14;
+  box-shadow:0 0 0 1px #edf7e7 inset,0 1px #ffffffb8 inset,0 -1px #91b77b inset;
+}
+
+/* Product table: more readable, less spreadsheet noise */
+.tablewrap{
+  border:1px solid var(--matte-light-border);
+  box-shadow:0 0 0 1px var(--matte-light-line) inset,0 1px #fff inset,0 -1px var(--matte-light-shadow) inset;
+}
+.table{
+  font-size:11.6px;
+  white-space:nowrap;
+}
+.table th{
+  padding:7px 9px;
+  background:linear-gradient(180deg,#fbfcfd 0%,#eef2f5 48%,#e1e7ed 100%);
+  border-right:1px solid #dce2e8;
+  border-bottom:1px solid #8e99a5;
+  color:#141b24;
+}
+.table td{
+  padding:6px 9px;
+  border-right:1px solid #edf1f5;
+  border-bottom:1px solid #e6ebf0;
+}
+.table tr:nth-child(even) td{background:#fafbfc;}
+.table tr:hover td{
+  background:linear-gradient(180deg,#f4f8f1,#eaf2e4);
+}
+.pname{
+  font-size:11.4px;
+  font-weight:700;
+  color:#171f2a;
+  letter-spacing:.02px;
+}
+.pcode{
+  color:#8793a0;
+  letter-spacing:.1px;
+}
+.pinput,.qinput{height:21px;}
+.pinput.below{
+  border-color:#b9954f;
+  background:linear-gradient(180deg,#fffaf0,#fff4dc);
+  color:#654000;
+}
+.qinput.warn{
+  border-color:#b9954f;
+  background:linear-gradient(180deg,#fffaf0,#fff4dc);
+}
+
+/* Small state badges inside rows */
+.ialert{
+  height:15px;
+  padding:0 5px;
+  font-size:9.2px;
+  line-height:15px;
+}
+.ialert.b{
+  background:linear-gradient(180deg,#d8ebce,#b6d8a2);
+  border-color:#6fa050;
+  color:#1e4c14;
+}
+.ialert.a{
+  background:linear-gradient(180deg,#f2e7a9,#d8c86c);
+}
+.ialert.r{
+  background:linear-gradient(180deg,#f0d2ca,#daa397);
+}
+
+/* IVA and totals: clearer reading order */
+.iva-bar{
+  padding:7px 10px;
+  background:linear-gradient(180deg,#f8fafb,#eef2f5);
+  border-top:1px solid #b8c0ca;
+}
+.toggle.on{
+  background:linear-gradient(180deg,#8bbb55,#5e9b2d);
+  border-color:#274d14;
+}
+.totals-bar{
+  border-top:1px solid var(--matte-light-border);
+  background:linear-gradient(180deg,#f6f8fa 0%,#e8edf1 52%,#d8dee4 100%);
+}
+.titem{
+  padding:7px 10px;
+}
+.titem.ttotal{
+  background:linear-gradient(180deg,#dcebd4 0%,#c8dfbc 52%,#b3d0a4 100%);
+  border-left:1px solid #8bab78;
+}
+.titem.ttotal .tval{
+  color:#102010;
+  letter-spacing:.2px;
+}
+
+/* Validation cards: compact, clearer, less heavy */
+.notif-row{gap:8px;padding:8px;}
+.notif-card{
+  padding:8px 10px;
+  border:1px solid var(--matte-light-border);
+  border-left-width:3px;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset;
+}
+.notif-title{font-size:11.6px;margin-bottom:3px;}
+.notif-sub{font-size:10.7px;line-height:1.45;}
+.notif-sub strong{font-weight:800;}
+.notif-ico{
+  width:23px;height:23px;flex-basis:23px;
+}
+
+/* Footer polish */
+.footer{
+  border-top:1px solid #9aa4ae;
+  box-shadow:inset 0 1px #ffffffb0;
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   PALETTE BALANCE PASS — Green primary + Blue secondary
+   Uses approved palette:
+   Ink #1b2230, Muted #d7dfe7, Blue #1e6fb7, Green #5e9b2d,
+   Amber #c98a17, Red #bb3725, Purple #6f43a4, Side #0d1117.
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --ink:#1b2230;
+  --muted:#d7dfe7;
+  --blue:#1e6fb7;
+  --blue-hi:#6bacd9;
+  --blue-soft:#d8eaf8;
+  --green:#5e9b2d;
+  --amber:#c98a17;
+  --red:#bb3725;
+  --purple:#6f43a4;
+  --side:#0d1117;
+  --agv-green:#5e9b2d;
+  --agv-blue:#1e6fb7;
+  --agv-purple:#6f43a4;
+}
+
+/* Shell stays dark/neutral; green remains the navigation/action primary */
+.side{
+  background:
+    radial-gradient(circle at 18% 0%,rgba(94,155,45,.065),transparent 25%),
+    radial-gradient(circle at 100% 12%,rgba(30,111,183,.045),transparent 30%),
+    linear-gradient(180deg,#11161d 0%,var(--side) 48%,#080b10 100%);
+}
+.pageheader{
+  background:
+    radial-gradient(circle at 100% 0%,rgba(30,111,183,.055),transparent 28%),
+    linear-gradient(180deg,#161d26 0%,#121a24 50%,#0d131a 100%);
+}
+
+/* Green: primary action, active route, success/sync identity */
+.nav.active{
+  background:
+    linear-gradient(90deg,rgba(94,155,45,.28) 0%,rgba(94,155,45,.12) 58%,rgba(94,155,45,.035) 100%);
+  border-left-color:var(--green);
+}
+.nav.active svg{color:#92c85f;}
+.page-crumbs .okmark{color:#78c060;}
+.btn.primary,
+.pageheader .btn.primary{
+  border-color:#274d14 !important;
+  background:linear-gradient(180deg,#a7d06f 0%,#8bbb55 38%,#6fa83b 62%,#568f2b 78%,#2f5f18 100%) !important;
+}
+.toggle.on{
+  background:linear-gradient(180deg,#8bbb55,#5e9b2d);
+  border-color:#274d14;
+}
+.info-mark,.live-dot,.info-dot{color:#67b34c;}
+
+/* Blue: secondary/informational UI, selected chips, client identity, focus states */
+.pill{
+  background:linear-gradient(180deg,rgba(107,172,217,.24),rgba(30,111,183,.15));
+  border:1px solid rgba(30,111,183,.34);
+  color:#8fc6ee;
+}
+.ccip{
+  background:linear-gradient(180deg,#d8eaf8 0%,#c7dff1 42%,#b5d3ea 68%,#a8cce4 100%);
+  border-color:#6898c8;
+  color:#0c3070;
+  box-shadow:0 0 0 1px #eef7fd inset,0 1px #ffffffb8 inset,0 -1px #84adcc inset;
+}
+.ccip .cx{color:#4070a8;}
+.fchip.active,.badge.blue{
+  background:linear-gradient(180deg,#d8eaf8 0%,#c5ddef 42%,#adcde5 68%,#91bdd8 100%);
+  border-color:#6898c8;
+  color:#0c3070;
+  box-shadow:0 0 0 1px #eef7fd inset,0 1px #ffffffb8 inset,0 -1px #84adcc inset;
+}
+.ialert.b{
+  background:linear-gradient(180deg,#d8eaf8,#b0d0e8);
+  border-color:#6898c8;
+  color:#0c3070;
+}
+.dp-day.dp-sel{
+  background:linear-gradient(180deg,#4f9fd3 0%,#3188c7 55%,#1e6fb7 100%);
+  color:#fff;
+}
+.field:focus,.dp-display:focus,.qinput:focus,.pinput:focus{
+  border-color:#4d83bf;
+  box-shadow:
+    0 0 0 1px var(--matte-light-line) inset,
+    0 1px #ffffff inset,
+    0 -1px var(--matte-light-shadow) inset,
+    inset 0 1px 2px rgba(0,0,0,.07),
+    0 0 0 2px rgba(30,111,183,.17);
+}
+.table tr:hover td{
+  background:linear-gradient(180deg,#f5f9fc,#e8f1f7);
+}
+
+/* Neutralize areas that were too green */
+.titem.ttotal{
+  background:linear-gradient(180deg,#e8edf1 0%,#d8e1e8 52%,#c7d3dd 100%);
+  border-left:1px solid #9aaab8;
+}
+.titem.ttotal .tval{color:#1b2230;}
+.dp-btn:hover,.small-icon:hover,.fchip:hover,.dp-nav:hover{
+  background:linear-gradient(180deg,#f3f6f9 0%,#e9eef3 42%,#dde4eb 66%,#d0d8e0 100%);
+}
+.av-mini{
+  background:linear-gradient(180deg,#70b8e0 0%,#4f9fd3 40%,#3188c7 62%,#2274b9 74%,#1558a0 100%);
+  border-color:#0a3358;
+}
+
+/* Use amber/red/purple only where they communicate state */
+.pill.amber-pill,.beta-tag{
+  background:linear-gradient(#6f43a430,#6f43a414);
+  border:1px solid #6f43a455;
+  color:#b897e0;
+}
+.ialert.a,.notif-card.amber{border-left-color:var(--amber);}
+.ialert.r,.notif-card.red{border-left-color:var(--red);}
+.notif-ico.red{background:linear-gradient(180deg,#f0d4ce,#d8a898);border-color:#bb3725;color:#641818;}
+.dot-alert{background:linear-gradient(135deg,#df6f5f,#bb3725);}
+
+/* Muted text from the supplied palette, adapted for dark shell */
+.ws-e,.userpill .role,.info-sub{color:#7f8b98;}
+.side .ss span{color:#536172;}
+
+
+
+
+/* ══════════════════════════ VISTA GENERAL POLISHED ══════════════════════════ */
+:root{
+  --side:#0d1117;
+  --muted-soft:#d7dfe7;
+}
+.page-body.dash-body{padding:12px 14px 10px;background:#dce0e5;}
+.dash-wrap{display:flex;flex-direction:column;gap:9px;width:100%;max-width:none;}
+.metric-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;}
+.metric-card{
+  min-width:0;background:linear-gradient(180deg,#ffffff 0%,#f6f8fa 58%,#e9edf1 100%);
+  border:1px solid #8c95a0;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #fff inset,0 -1px #b4bcc6 inset,0 1px 3px rgba(20,28,38,.10);
+  padding:8px 9px 7px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden;
+}
+.metric-card::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,transparent,var(--blue),transparent);opacity:.28;}
+.metric-card.green::before{background:linear-gradient(90deg,transparent,var(--green),transparent);opacity:.36;}
+.metric-card.amber::before{background:linear-gradient(90deg,transparent,var(--amber),transparent);opacity:.44;}
+.metric-card.red::before{background:linear-gradient(90deg,transparent,var(--red),transparent);opacity:.38;}
+.metric-label{font-size:9px;text-transform:uppercase;letter-spacing:.75px;color:#6c7480;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.metric-main{display:flex;align-items:baseline;gap:7px;min-width:0;}
+.metric-value{font:800 18px/1.05 var(--font);color:#111827;letter-spacing:-.2px;white-space:nowrap;}
+.metric-note{font-size:10.5px;color:#6c7480;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.metric-dot{width:7px;height:7px;border-radius:50%;display:inline-block;box-shadow:0 0 0 1px #0002 inset;}
+.metric-dot.green{background:var(--green);box-shadow:0 0 0 1px #31591c inset,0 0 6px rgba(94,155,45,.45);}
+.metric-dot.amber{background:var(--amber);box-shadow:0 0 0 1px #7e540d inset,0 0 7px rgba(201,138,23,.55);}
+.metric-dot.red{background:var(--red);box-shadow:0 0 0 1px #7e1f16 inset,0 0 6px rgba(187,55,37,.42);}
+.pulse{animation:pulseDot 1.25s ease-in-out infinite;}
+@keyframes pulseDot{0%,100%{opacity:.68;transform:scale(.86);}50%{opacity:1;transform:scale(1.12);}}
+
+.filterbar{
+  display:grid;grid-template-columns:auto auto auto 1fr;gap:6px;align-items:center;
+  background:linear-gradient(180deg,#ffffff 0%,#f4f7f9 58%,#e8edf2 100%);
+  border:1px solid #8c95a0;box-shadow:0 0 0 1px #d7dde4 inset,0 1px #fff inset,0 -1px #b4bcc6 inset,0 1px 3px rgba(20,28,38,.10);
+  padding:7px;
+}
+.datechips,.dropfilters{display:flex;align-items:center;gap:4px;white-space:nowrap;}
+.dash-chip,.date-nav{
+  height:22px;display:inline-flex;align-items:center;gap:5px;padding:0 8px;
+  border:1px solid #8c95a0;background:linear-gradient(180deg,#ffffff 0%,#f2f5f7 42%,#e7ebef 64%,#d8dee4 76%,#c8d0d8 100%);
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #fff inset,0 -1px #b4bcc6 inset;
+  color:#3d4450;font:600 10.5px var(--font);cursor:default;text-shadow:0 1px #fff8;
+}
+.dash-chip:hover,.date-nav:hover{background:linear-gradient(180deg,#f3f6f9 0%,#e9eef3 42%,#dde4eb 64%,#d0d8e0 76%,#c0ccd4 100%);}
+.dash-chip.active{color:#143408;border-color:#6c944a;background:linear-gradient(180deg,#e9f3df 0%,#d8eac7 52%,#c6ddb0 100%);box-shadow:0 0 0 1px #eef7e8 inset,0 1px #fff inset,0 -1px #a8c78f inset;}
+.dash-chip .mini-dot{width:5px;height:5px;border-radius:50%;background:var(--green);box-shadow:0 0 4px rgba(94,155,45,.65);}
+.date-nav{width:22px;justify-content:center;padding:0;font:700 12px/1 var(--font);}
+.searchbox{position:relative;min-width:220px;}
+.searchbox svg{position:absolute;left:7px;top:50%;transform:translateY(-50%);color:#8a96a4;pointer-events:none;}
+.searchbox .field{padding-left:24px;height:22px;}
+
+.dash-panel{background:#fff;border:1px solid #8c95a0;box-shadow:0 0 0 1px #d7dde4 inset,0 1px #fff inset,0 -1px #b4bcc6 inset,0 1px 3px rgba(20,28,38,.12);overflow:hidden;}
+.dash-panel-head{height:32px;padding:6px 9px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#f4f6f9,#eaecf0 56%,#d8dce2);border-bottom:1px solid #9aa4af;}
+.dash-panel-head h3{margin:0;font:800 12px/1 var(--font);color:#141b25;}
+.dash-panel-head .sub{font-size:10px;color:#6c7480;}
+.order-table-wrap{overflow:auto;}
+.order-table{width:100%;min-width:1160px;border-collapse:collapse;background:#fff;font-size:11px;white-space:nowrap;}
+.order-table th{
+  padding:5px 8px;text-align:left;position:sticky;top:0;z-index:2;
+  background:linear-gradient(180deg,#fafbfc,#e5ebf1 62%,#d8e0e8);border-right:1px solid #c2cad3;border-bottom:1px solid #828c97;
+  font-weight:800;color:#18202b;text-shadow:0 1px #fff;cursor:default;
+}
+.order-table th .sort{opacity:0;color:#7c8794;margin-left:4px;font-size:9px;transition:.12s opacity;}
+.order-table th:hover .sort{opacity:1;}
+.order-table td{padding:5px 8px;border-right:1px solid #e5eaf0;border-bottom:1px solid #e7ebf0;vertical-align:middle;}
+.order-table tr:nth-child(even) td{background:#f8fafb;}
+.order-table tr:hover td{background:linear-gradient(180deg,#edf5f0,#dcece0)!important;}
+.order-table tr.tint-amber td{background:#fffaf0;}
+.order-table tr.tint-red td{background:#fff4f2;}
+.order-table tr.tint-orange td{background:#fff7ee;}
+.op-link{font:800 10.5px var(--mono);color:#155f98;text-decoration:none;}
+.op-link:hover{text-decoration:underline;color:#0a4470;}
+.seller{font-weight:700;color:#1b2230;}
+.client{font-weight:600;color:#1b2230;}
+.destination{color:#5b6572;max-width:220px;overflow:hidden;text-overflow:ellipsis;display:inline-block;vertical-align:bottom;}
+.products-mini{font:700 10px var(--mono);color:#657080;}
+.total-cell{font:800 11px var(--mono);text-align:right;color:#0f1720;}
+.actions-cell{text-align:center;color:#8a96a4;font-weight:800;letter-spacing:2px;}
+.status-badge,.oc-chip{
+  display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 6px;border:1px solid #9aa4af;
+  font:700 9.8px var(--font);white-space:nowrap;box-shadow:0 1px #ffffff99 inset,0 -1px #00000010 inset;
+}
+.status-badge.green{background:linear-gradient(180deg,#d8ecd0,#b9d9aa);border-color:#77a457;color:#244d15;}
+.status-badge.green.solid{background:linear-gradient(180deg,#76ad53,#4e8928);border-color:#386b1e;color:#fff;text-shadow:0 -1px #0006;box-shadow:0 1px #ffffff40 inset,0 -1px #0005 inset;}
+.status-badge.blue{background:linear-gradient(180deg,#dcecf9,#b3d1e8);border-color:#7ea4c6;color:#0b3d73;}
+.status-badge.amber{background:linear-gradient(180deg,#f4e4a7,#dcc76a);border-color:#aa8428;color:#5c3a00;}
+.status-badge.orange{background:linear-gradient(180deg,#f5d5bd,#e7ad7e);border-color:#ba7040;color:#6b2f05;}
+.status-badge.red{background:linear-gradient(180deg,#f1c5bf,#dc958b);border-color:#b45d52;color:#681a13;}
+.oc-chip{background:linear-gradient(180deg,#eef2f6,#d8e0e8);border-color:#a8b0ba;color:#314050;font-family:var(--mono);}
+.oc-chip.blue{background:linear-gradient(180deg,#dcecf9,#b3d1e8);border-color:#7ea4c6;color:#0b3d73;}
+.oc-chip.amber{background:linear-gradient(180deg,#f4e4a7,#dcc76a);border-color:#aa8428;color:#5c3a00;}
+.oc-chip.red{background:linear-gradient(180deg,#f1c5bf,#dc958b);border-color:#b45d52;color:#681a13;}
+.bottom-status{
+  min-height:28px;display:flex;align-items:center;gap:8px;padding:5px 8px;
+  background:linear-gradient(180deg,#f4f6f9,#eaecf0 56%,#d8dce2);border-top:1px solid #9aa4af;color:#3d4450;font-size:10.5px;
+}
+.pager{margin-left:auto;display:flex;align-items:center;gap:4px;}
+.pager .date-nav{height:20px;width:24px;}
+.page-num{height:20px;min-width:26px;display:inline-grid;place-items:center;border:1px solid #8c95a0;background:#fff;box-shadow:0 0 0 1px #d7dde4 inset;font:700 10px var(--mono);}
+@media(max-width:1100px){.metric-grid{grid-template-columns:repeat(3,minmax(0,1fr));}.filterbar{grid-template-columns:1fr;}.datechips,.dropfilters{flex-wrap:wrap}.searchbox{min-width:0}}
+
+
+
+/* ═════════════════════ VISTA GENERAL V2 — KPIs, filtros y acordeón ═════════════════════ */
+.page-body.dash-body{padding:12px 14px 10px;background:#dce0e5;}
+.dash-wrap{gap:8px;}
+.metric-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.metric-card{
+  min-height:48px;padding:7px 9px 6px 10px;display:grid;grid-template-columns:28px minmax(0,1fr) auto;align-items:center;column-gap:9px;
+  background:linear-gradient(180deg,#ffffff 0%,#f5f7f9 54%,#e7ecf1 100%);
+  border:1px solid #8c95a0;box-shadow:0 0 0 1px #d7dde4 inset,0 1px #fff inset,0 -1px #b4bcc6 inset,0 1px 3px rgba(20,28,38,.11);
+  position:relative;overflow:hidden;
+}
+.metric-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--blue);opacity:.85;}
+.metric-card.green::before{background:var(--green);}
+.metric-card.amber::before{background:var(--amber);}
+.metric-card.red::before{background:var(--red);}
+.metric-icon{
+  width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:800 13px/1 var(--font);
+  background:linear-gradient(180deg,#dcecf9,#b3d1e8);border:1px solid #7ea4c6;color:#0b3d73;
+  box-shadow:0 1px #ffffffa8 inset,0 -1px #0001 inset;
+}
+.metric-card.green .metric-icon{background:linear-gradient(180deg,#d8ecd0,#b9d9aa);border-color:#77a457;color:#244d15;}
+.metric-card.amber .metric-icon{background:linear-gradient(180deg,#f4e4a7,#dcc76a);border-color:#aa8428;color:#5c3a00;}
+.metric-card.red .metric-icon{background:linear-gradient(180deg,#f1c5bf,#dc958b);border-color:#b45d52;color:#681a13;}
+.metric-copy{min-width:0;display:flex;flex-direction:column;gap:1px;}
+.metric-label{font-size:11px;text-transform:none;letter-spacing:0;color:#1b2230;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.metric-note{font-size:10px;color:#6c7480;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.metric-value{font:800 14px/1.05 var(--font);color:#111827;letter-spacing:-.1px;white-space:nowrap;}
+.metric-main{display:flex;align-items:center;gap:6px;justify-self:end;}
+.metric-dot{width:7px;height:7px;border-radius:50%;display:inline-block;}
+
+/* Panel header now contains compact filters/search */
+.dash-panel-head{
+  height:auto;min-height:42px;padding:6px 8px;gap:8px;align-items:center;
+  background:linear-gradient(180deg,#f5f7fa 0%,#edf1f4 52%,#d9dfe6 100%);
+}
+.table-title{min-width:158px;flex:0 0 auto;}
+.table-title h3{margin:0;font:800 12px/1.1 var(--font);color:#141b25;}
+.table-title .sub{font-size:10px;color:#6c7480;margin-top:2px;}
+.table-head-tools{display:flex;align-items:center;gap:5px;min-width:0;flex:1;justify-content:flex-end;}
+.date-range-picker{position:relative;display:flex;align-items:center;gap:3px;flex:0 0 auto;}
+.dash-date-display{
+  height:22px;width:142px;background:linear-gradient(180deg,#fff,#fcfdfe);border:1px solid #8c95a0;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #fff inset,0 -1px #b4bcc6 inset,inset 0 1px 2px rgba(0,0,0,.07);
+  font:600 10.5px var(--font);color:#1b2230;padding:0 7px;outline:none;cursor:default;
+}
+.dash-date-btn,.head-filter-btn{
+  height:22px;display:inline-flex;align-items:center;justify-content:center;gap:4px;
+  border:1px solid #8c95a0;background:linear-gradient(180deg,#ffffff 0%,#f4f6f8 38%,#e8edf1 63%,#d8dee4 78%,#c8d0d8 100%);
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset;color:#3d4450;font:700 10px var(--font);cursor:default;
+}
+.dash-date-btn{width:23px;padding:0;}
+.head-filter-btn{padding:0 7px;white-space:nowrap;}
+.dash-date-btn:hover,.head-filter-btn:hover{background:linear-gradient(180deg,#f3f7fb 0%,#e7eef5 52%,#d4dde7 100%);}
+.dash-date-popup{
+  display:none;position:absolute;right:0;top:calc(100% + 3px);z-index:40;width:218px;background:#fff;border:1px solid #8c95a0;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #fff inset,0 -1px #b4bcc6 inset,0 6px 20px rgba(20,28,38,.25);
+}
+.dash-date-popup.open{display:block;}
+.dp-header.compact{padding:5px 6px;background:linear-gradient(180deg,#f4f6f9,#eaecf0 56%,#d8dce2);border-bottom:1px solid #a8b0bb;}
+.dp-grid.compact{display:grid;grid-template-columns:repeat(7,1fr);padding:4px;}
+.dp-dow{padding:3px 0;text-align:center;font:800 8.8px var(--font);color:#7c8794;text-transform:uppercase;}
+.dp-day{padding:4px 0;text-align:center;font:600 10.5px var(--font);color:#3d4450;cursor:default;}
+.dp-day:not(.dp-empty):hover{background:#edf5fb;color:#1e6fb7;}
+.dp-day.dp-sel{background:linear-gradient(180deg,#6bacd9,#1e6fb7);color:#fff;text-shadow:0 -1px #0007;}
+.dp-day.dp-empty{color:transparent;pointer-events:none;}
+.searchbox.inline{position:relative;flex:1 1 220px;min-width:170px;max-width:300px;}
+.searchbox.inline svg{position:absolute;left:7px;top:50%;transform:translateY(-50%);color:#8a96a4;pointer-events:none;}
+.searchbox.inline .field{height:22px;padding-left:24px;font-size:10.5px;}
+.order-table-wrap{overflow:auto;}
+.order-table{min-width:1180px;}
+.order-table th{padding:5px 8px;}
+.order-table td{padding:5px 8px;}
+.order-row{cursor:default;}
+.order-row.expanded td{background:linear-gradient(180deg,#f3f7fb,#e7eef5)!important;border-bottom-color:#c8d2dc;}
+.expand-cell{width:36px;text-align:center;}
+.expand-btn{
+  width:21px;height:19px;display:inline-grid;place-items:center;border:1px solid #8c95a0;
+  background:linear-gradient(180deg,#ffffff,#e7ebef);box-shadow:0 0 0 1px #d7dde4 inset,0 1px #fff inset,0 -1px #b4bcc6 inset;
+  color:#46515e;font:800 12px/1 var(--font);cursor:default;
+}
+.order-row.expanded .expand-btn{background:linear-gradient(180deg,#dcecf9,#b3d1e8);border-color:#7ea4c6;color:#0b3d73;}
+.detail-row{display:none;}
+.detail-row.open{display:table-row;}
+.detail-cell{padding:0!important;background:#f4f7fa!important;border-bottom:1px solid #aeb8c3!important;}
+.detail-box{padding:7px 8px 8px;background:linear-gradient(180deg,#f7f9fb,#eef2f5);box-shadow:inset 0 1px #fff;}
+.detail-title{display:flex;align-items:center;gap:7px;font:800 10.5px var(--font);color:#1b2230;margin-bottom:5px;}
+.detail-title span{font:700 9.5px var(--mono);color:#6c7480;}
+.product-detail-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #9aa4af;font-size:10.5px;white-space:nowrap;}
+.product-detail-table th{padding:5px 7px;text-align:left;background:linear-gradient(180deg,#fbfcfd,#e5ebf1 62%,#d8e0e8);border-right:1px solid #c2cad3;border-bottom:1px solid #8c95a0;color:#18202b;font-weight:800;}
+.product-detail-table td{padding:5px 7px;border-right:1px solid #e5eaf0;border-bottom:1px solid #e7ebf0;}
+.product-detail-table tr:nth-child(even) td{background:#fafbfc;}
+.prod-name{font-weight:800;color:#1b2230;}
+.prod-code{font:700 9px var(--mono);color:#7b8794;margin-left:6px;}
+.qty,.money{font-family:var(--mono);font-weight:800;text-align:right;}
+
+/* Status labels: flatter rectangular admin labels inspired by the reference */
+.status-badge,.oc-chip{
+  height:19px;padding:0 7px;border-radius:0;font:800 10px/18px var(--font);letter-spacing:.05px;
+  box-shadow:0 1px #ffffff95 inset,0 -1px #00000012 inset;text-shadow:none;
+}
+.status-badge.blue{background:#dbeaf8;border-color:#7ea4c6;color:#225f93;}
+.status-badge.amber{background:#f0df97;border-color:#bf9b3f;color:#6a4a00;}
+.status-badge.orange{background:#efd1a9;border-color:#c38650;color:#74400b;}
+.status-badge.red{background:#efc6bf;border-color:#bf6b60;color:#7a1d14;}
+.status-badge.green{background:#d7ebcf;border-color:#7fae62;color:#2f641b;}
+.status-badge.green.solid{background:#cfe7c4;border-color:#75a95a;color:#245615;text-shadow:none;box-shadow:0 1px #ffffff95 inset,0 -1px #00000012 inset;}
+.status-badge.neutral{background:#edf1f4;border-color:#a8b0ba;color:#46515e;}
+.oc-chip{background:#edf1f4;border-color:#a8b0ba;color:#46515e;font-family:var(--mono);}
+.oc-chip.blue{background:#dbeaf8;border-color:#7ea4c6;color:#225f93;}
+.oc-chip.amber{background:#f0df97;border-color:#bf9b3f;color:#6a4a00;}
+.oc-chip.red{background:#efc6bf;border-color:#bf6b60;color:#7a1d14;}
+@media(max-width:1250px){.table-head-tools{flex-wrap:wrap;justify-content:flex-start}.dash-panel-head{align-items:flex-start}.table-title{padding-top:2px}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr));}}
+
+
+
+/* ═════════════════════ VISTA GENERAL V3 — refinamiento compacto ═════════════════════ */
+.metric-card{padding-left:14px;overflow:hidden;}
+.metric-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;height:auto;
+  background:var(--blue);opacity:1;box-shadow:1px 0 0 rgba(255,255,255,.42) inset,0 0 8px rgba(30,111,183,.16);z-index:2;
+}
+.metric-card.green::before{background:var(--green);box-shadow:1px 0 0 rgba(255,255,255,.42) inset,0 0 8px rgba(94,155,45,.18);}
+.metric-card.amber::before{background:var(--amber);box-shadow:1px 0 0 rgba(255,255,255,.42) inset,0 0 8px rgba(201,138,23,.18);}
+.metric-card.red::before{background:var(--red);box-shadow:1px 0 0 rgba(255,255,255,.42) inset,0 0 8px rgba(187,55,37,.18);}
+
+.order-row{cursor:pointer;}
+.order-row.expanded td{background:linear-gradient(180deg,#f5f8fb 0%,#e9eff5 100%)!important;border-bottom-color:#bac4cf;}
+.actions-cell{width:36px;text-align:center;}
+.action-btn{
+  width:25px;height:19px;display:inline-flex;align-items:center;justify-content:center;
+  border:1px solid #8c95a0;background:linear-gradient(180deg,#ffffff 0%,#f2f5f7 48%,#e0e6ec 100%);
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset;
+  color:#314050;font:900 13px/1 var(--mono);letter-spacing:1px;cursor:default;padding:0 0 2px;
+}
+.action-btn:hover{background:linear-gradient(180deg,#f7fbff 0%,#e8f0f7 52%,#d7e1eb 100%);border-color:#7ea4c6;color:#1e6fb7;}
+.expand-cell,.expand-btn{display:none!important;}
+
+.detail-row{display:none;}
+.detail-row.open{display:table-row;}
+.detail-cell{padding:0!important;background:#edf2f6!important;border-bottom:1px solid #aeb8c3!important;}
+.compact-detail{
+  padding:5px 7px 6px;background:linear-gradient(180deg,#f7f9fb 0%,#eef2f5 100%);
+  box-shadow:inset 0 1px #fff,inset 0 -1px #c7d0da;border-top:1px solid #c7d0da;
+}
+.detail-head{height:20px;display:flex;align-items:center;gap:7px;margin-bottom:4px;color:#1b2230;}
+.detail-head strong{font:800 10.5px/1 var(--font);}
+.detail-head span{font:700 9px/1 var(--mono);color:#6c7480;}
+.product-mini-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:4px;}
+.product-mini-card{
+  min-width:0;padding:4px 6px;background:linear-gradient(180deg,#ffffff 0%,#f8fafc 100%);
+  border:1px solid #a9b4bf;box-shadow:0 0 0 1px #e5eaf0 inset,0 1px #fff inset,0 -1px #c9d2dc inset;
+}
+.product-mini-card:hover{background:linear-gradient(180deg,#ffffff 0%,#eef6fc 100%);border-color:#8aa9c7;}
+.product-mini-top{height:17px;display:flex;align-items:center;gap:6px;min-width:0;}
+.product-mini-name{font:800 10.3px/1 var(--font);color:#141b25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;}
+.product-mini-top .status-badge{margin-left:auto;flex:0 0 auto;height:16px;font-size:9px;line-height:15px;padding:0 5px;}
+.product-mini-code{font:700 8.8px/1.15 var(--mono);color:#788493;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px;}
+.product-mini-values{display:flex;align-items:center;gap:4px;margin-top:4px;}
+.mini-kv{
+  min-width:0;display:flex;align-items:center;gap:4px;height:18px;padding:0 5px;
+  background:linear-gradient(180deg,#f4f7fa,#e6ebf0);border:1px solid #c2cad3;color:#314050;
+}
+.mini-kv small{font:800 8px/1 var(--font);color:#7a8591;text-transform:uppercase;letter-spacing:.25px;}
+.mini-kv b{font:800 9.4px/1 var(--mono);color:#111827;white-space:nowrap;}
+.mini-kv:last-child{margin-left:auto;background:linear-gradient(180deg,#eef3f8,#dbe5ed);border-color:#abb8c5;}
+.mini-kv:last-child b{font-size:9.8px;}
+
+.status-badge,.oc-chip{
+  display:inline-flex;align-items:center;gap:4px;height:18px;padding:0 7px;border-radius:0;border:1px solid #9aa4af;
+  font:800 9.5px/17px var(--font);letter-spacing:.04px;white-space:nowrap;text-shadow:none;
+  box-shadow:0 1px rgba(255,255,255,.85) inset,0 -1px rgba(0,0,0,.10) inset;
+}
+.status-badge.blue{background:#dbeaf8;border-color:#7ea4c6;color:#225f93;}
+.status-badge.amber{background:#f0df97;border-color:#bf9b3f;color:#6a4a00;}
+.status-badge.orange{background:#efd1a9;border-color:#c38650;color:#74400b;}
+.status-badge.red{background:#efc6bf;border-color:#bf6b60;color:#7a1d14;}
+.status-badge.green{background:#d7ebcf;border-color:#7fae62;color:#2f641b;}
+.status-badge.green.solid{background:#cfe7c4;border-color:#75a95a;color:#245615;}
+.status-badge.neutral{background:#edf1f4;border-color:#a8b0ba;color:#46515e;}
+.oc-chip{background:#edf1f4;border-color:#a8b0ba;color:#46515e;font-family:var(--mono);}
+.oc-chip.blue{background:#dbeaf8;border-color:#7ea4c6;color:#225f93;}
+.oc-chip.amber{background:#f0df97;border-color:#bf9b3f;color:#6a4a00;}
+.oc-chip.red{background:#efc6bf;border-color:#bf6b60;color:#7a1d14;}
+@media(max-width:1250px){.product-mini-grid{grid-template-columns:repeat(auto-fit,minmax(285px,1fr));}.product-mini-values{flex-wrap:wrap}.mini-kv:last-child{margin-left:0;}}
+
+
+/* ═════════════════════ VISTA GENERAL V4 — detalle nativo de tabla ═════════════════════ */
+.action-btn{
+  width:24px;height:18px;display:inline-flex;align-items:center;justify-content:center;
+  border:0!important;background:transparent!important;box-shadow:none!important;
+  color:#687484;font:900 13px/1 var(--mono);letter-spacing:1.2px;cursor:default;padding:0 0 2px;
+}
+.action-btn:hover{border:0!important;background:rgba(30,111,183,.08)!important;color:var(--blue);box-shadow:none!important;}
+.actions-cell{padding-left:4px!important;padding-right:4px!important;}
+
+.detail-cell{padding:0!important;background:#edf2f6!important;border-top:1px solid #aeb8c3!important;border-bottom:1px solid #9aa4af!important;}
+.native-detail{padding:0 8px 6px;background:linear-gradient(180deg,#f2f5f8 0%,#edf1f4 100%);box-shadow:inset 0 1px #ffffff,inset 0 -1px #c7d0da;}
+.native-detail-meta{
+  height:22px;display:flex;align-items:center;gap:7px;padding:0 8px;
+  background:linear-gradient(180deg,#eef2f5,#e1e7ed 100%);
+  border-left:1px solid #9aa4af;border-right:1px solid #9aa4af;border-bottom:1px solid #b8c1cb;
+  color:#1b2230;
+}
+.native-detail-meta strong{font:800 10.5px/1 var(--font);}
+.native-detail-meta span{font:700 9px/1 var(--mono);color:#657080;}
+.native-product-table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #9aa4af;border-top:0;font-size:10.4px;white-space:nowrap;table-layout:fixed;}
+.native-product-table th{
+  padding:4px 7px;text-align:left;background:linear-gradient(180deg,#f7f9fb 0%,#e8edf2 62%,#dbe3ea 100%);
+  border-right:1px solid #c2cad3;border-bottom:1px solid #8c95a0;color:#18202b;font:800 10px/1.1 var(--font);
+}
+.native-product-table td{padding:4px 7px;border-right:1px solid #e2e7ed;border-bottom:1px solid #e7ebf0;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;}
+.native-product-table tr:nth-child(even) td{background:#f8fafb;}
+.native-product-table tr:hover td{background:linear-gradient(180deg,#edf5fb,#e3eef7);}
+.native-product-table th:nth-child(1),.native-product-table td:nth-child(1){width:39%;}
+.native-product-table th:nth-child(2),.native-product-table td:nth-child(2){width:12%;}
+.native-product-table th:nth-child(3),.native-product-table td:nth-child(3){width:10%;}
+.native-product-table th:nth-child(4),.native-product-table td:nth-child(4){width:7%;}
+.native-product-table th:nth-child(5),.native-product-table td:nth-child(5){width:12%;}
+.native-product-table th:nth-child(6),.native-product-table td:nth-child(6){width:13%;}
+.native-product-table th:nth-child(7),.native-product-table td:nth-child(7){width:11%;}
+.native-product-table .num{text-align:right;font-variant-numeric:tabular-nums;}
+.native-product-table .strong{font-weight:800;color:#111827;}
+.native-product-table .money{font-family:var(--mono);font-weight:800;color:#111827;}
+.nd-name{display:inline;font:800 10.4px/1 var(--font);color:#111827;margin-right:7px;}
+.nd-code{display:inline;font:700 8.6px/1 var(--mono);color:#7a8592;}
+.native-product-table .status-badge{height:16px;font-size:8.8px;line-height:15px;padding:0 5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+
+
+
+/* ═════════════════════ VISTA GENERAL V5 — KPIs referencia + detalle nativo refinado ═════════════════════ */
+.metric-card{
+  min-height:56px;
+  padding:7px 10px 7px 13px;
+  grid-template-columns:36px minmax(0,1fr) auto;
+  column-gap:10px;
+  background:linear-gradient(180deg,#ffffff 0%,#f6f8fa 58%,#e8edf2 100%);
+  border:1px solid #b9c1ca;
+  box-shadow:0 0 0 1px #e2e7ec inset,0 1px #ffffff inset,0 -1px #c3cad2 inset,0 1px 3px rgba(20,28,38,.10);
+}
+.metric-card::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:5px;height:auto;opacity:1;z-index:2;
+  background:var(--blue);
+  box-shadow:1px 0 0 rgba(255,255,255,.42) inset,0 0 9px rgba(30,111,183,.18);
+}
+.metric-card.blue::before{background:var(--blue);box-shadow:1px 0 0 rgba(255,255,255,.42) inset,0 0 9px rgba(30,111,183,.18);}
+.metric-card.green::before{background:var(--green);box-shadow:1px 0 0 rgba(255,255,255,.42) inset,0 0 9px rgba(94,155,45,.18);}
+.metric-card.amber::before{background:var(--amber);box-shadow:1px 0 0 rgba(255,255,255,.42) inset,0 0 9px rgba(201,138,23,.20);}
+.metric-card.red::before{background:var(--red);box-shadow:1px 0 0 rgba(255,255,255,.42) inset,0 0 9px rgba(187,55,37,.20);}
+.metric-icon{
+  width:30px;height:30px;border-radius:50%;display:grid;place-items:center;
+  color:#fff;font:900 20px/1 var(--font);text-shadow:0 -1px rgba(0,0,0,.35);
+  background:linear-gradient(180deg,#79bbe5 0%,#3f91cd 55%,#1e6fb7 100%);
+  border:1px solid #5b9dcc;
+  box-shadow:0 2px 0 rgba(255,255,255,.52) inset,0 -2px 0 rgba(0,0,0,.18) inset,0 1px 2px rgba(20,28,38,.16);
+}
+.metric-card.blue .metric-icon{background:linear-gradient(180deg,#79bbe5 0%,#3f91cd 55%,#1e6fb7 100%);border-color:#5b9dcc;}
+.metric-card.green .metric-icon{background:linear-gradient(180deg,#aadf78 0%,#79b842 55%,#5e9b2d 100%);border-color:#86bd58;}
+.metric-card.amber .metric-icon{background:linear-gradient(180deg,#f4d65f 0%,#d7ab1f 55%,#b78308 100%);border-color:#d4b13d;}
+.metric-card.red .metric-icon{background:linear-gradient(180deg,#ee8b80 0%,#d45a4d 55%,#b53327 100%);border-color:#d4746a;}
+.metric-card .metric-icon{font-family:var(--font);}
+.metric-card.blue .metric-icon{font-family:Georgia,serif;font-style:normal;font-size:21px;font-weight:900;padding-bottom:1px;}
+.metric-card.amber .metric-icon{font-size:20px;padding-bottom:1px;}
+.metric-card.red .metric-icon{font-size:22px;padding-bottom:2px;}
+.metric-label{font-size:15px;line-height:1.05;font-weight:800;color:#1b2230;letter-spacing:.2px;text-transform:none;}
+.metric-note{font-size:11.5px;line-height:1.05;color:#6c7480;margin-top:1px;}
+.metric-value{font-size:16px;}
+.metric-main{align-self:center;}
+
+.detail-row.open{display:table-row;}
+.detail-cell{
+  padding:0!important;
+  background:#f3f6f9!important;
+  border-top:1px solid #aeb8c3!important;
+  border-bottom:1px solid #9aa4af!important;
+}
+.native-detail{
+  padding:0!important;
+  margin:0!important;
+  background:#f3f6f9!important;
+  box-shadow:inset 0 1px #ffffff,inset 0 -1px #c6d0da!important;
+}
+.native-detail-meta{display:none!important;}
+.native-product-table{
+  width:100%;border-collapse:collapse;table-layout:fixed;white-space:nowrap;
+  border:0!important;background:#f9fbfc!important;font-size:10.4px;
+}
+.native-product-table thead th{
+  height:18px;padding:3px 8px;text-align:left;
+  background:linear-gradient(180deg,#eef3f7 0%,#e3e9ef 100%)!important;
+  border-top:0!important;border-bottom:1px solid #a6b0bb!important;border-right:1px solid #c7d0d9!important;
+  color:#27303b!important;font:800 9.6px/1 var(--font)!important;text-shadow:0 1px #fff;
+}
+.native-product-table tbody td{
+  height:22px;padding:3px 8px!important;
+  border-right:1px solid #e0e6ec!important;border-bottom:1px solid #e5ebf0!important;
+  background:#fbfcfd!important;vertical-align:middle;overflow:hidden;text-overflow:ellipsis;
+}
+.native-product-table tbody tr:nth-child(even) td{background:#f6f8fa!important;}
+.native-product-table tbody tr:hover td{background:linear-gradient(180deg,#eef6fb,#e4eef6)!important;}
+.native-product-table th:first-child,.native-product-table td:first-child{border-left:0!important;}
+.native-product-table th:last-child,.native-product-table td:last-child{border-right:0!important;}
+.native-product-table th:nth-child(1),.native-product-table td:nth-child(1){width:39%;}
+.native-product-table th:nth-child(2),.native-product-table td:nth-child(2){width:12%;}
+.native-product-table th:nth-child(3),.native-product-table td:nth-child(3){width:10%;}
+.native-product-table th:nth-child(4),.native-product-table td:nth-child(4){width:7%;}
+.native-product-table th:nth-child(5),.native-product-table td:nth-child(5){width:12%;}
+.native-product-table th:nth-child(6),.native-product-table td:nth-child(6){width:13%;}
+.native-product-table th:nth-child(7),.native-product-table td:nth-child(7){width:10%;}
+.nd-name{font:800 10.4px/1 var(--font);color:#111827;margin-right:7px;}
+.nd-code{font:700 8.3px/1 var(--mono);color:#7a8592;}
+.native-product-table .num{text-align:right;font-variant-numeric:tabular-nums;}
+.native-product-table .strong{font-weight:800;color:#111827;}
+.native-product-table .money{font-family:var(--mono);font-weight:800;color:#111827;}
+.native-product-table .status-badge{height:16px;font:800 8.7px/15px var(--font);padding:0 5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;}
+.order-row.expanded td{border-bottom-color:#aeb8c3!important;background:linear-gradient(180deg,#f5f8fb 0%,#e9eff5 100%)!important;}
+
+
+/* Ajuste final: KPIs con color más firme y círculo matte menos 3D */
+.metric-card::before,
+.metric-card.blue::before{
+  background:#1e6fb7!important;
+  box-shadow:1px 0 0 rgba(255,255,255,.35) inset!important;
+}
+.metric-card.green::before{
+  background:#5e9b2d!important;
+  box-shadow:1px 0 0 rgba(255,255,255,.32) inset!important;
+}
+.metric-card.amber::before{
+  background:#c98a17!important;
+  box-shadow:1px 0 0 rgba(255,255,255,.30) inset!important;
+}
+.metric-card.red::before{
+  background:#bb3725!important;
+  box-shadow:1px 0 0 rgba(255,255,255,.28) inset!important;
+}
+.metric-icon{
+  color:#fff!important;
+  text-shadow:0 -1px rgba(0,0,0,.22)!important;
+  box-shadow:0 1px 0 rgba(255,255,255,.38) inset,0 -1px 0 rgba(0,0,0,.12) inset,0 1px 1px rgba(20,28,38,.12)!important;
+}
+.metric-card.blue .metric-icon{
+  background:linear-gradient(180deg,#5aa8d8 0%,#2f86c3 58%,#1e6fb7 100%)!important;
+  border-color:#2f7fb8!important;
+}
+.metric-card.green .metric-icon{
+  background:linear-gradient(180deg,#8fc963 0%,#6dab3c 58%,#5e9b2d 100%)!important;
+  border-color:#659c3e!important;
+}
+.metric-card.amber .metric-icon{
+  background:linear-gradient(180deg,#e5bd3d 0%,#d09b18 58%,#c98a17 100%)!important;
+  border-color:#b98618!important;
+}
+.metric-card.red .metric-icon{
+  background:linear-gradient(180deg,#d96f62 0%,#c54b3d 58%,#bb3725 100%)!important;
+  border-color:#aa3b31!important;
+}
+
+
+
+/* Corrección puntual: barras KPI sin velo/blanqueado */
+.metric-card::before{
+  left:0!important;top:0!important;bottom:0!important;width:5px!important;
+  opacity:1!important;filter:none!important;mix-blend-mode:normal!important;
+  box-shadow:none!important;background-image:none!important;
+  z-index:4!important;
+}
+.metric-card.blue::before{background-color:#1e6fb7!important;}
+.metric-card.green::before{background-color:#5e9b2d!important;}
+.metric-card.amber::before{background-color:#c98a17!important;}
+.metric-card.red::before{background-color:#bb3725!important;}
+
+</style>
+</head>
+<body>
+<div class="window">
+<div class="shell">
+<aside class="side">
+<div class="ws">
+<svg aria-label="Agroventas" class="ws-logo" role="img" viewbox="0 0 64 64">
+<defs>
+<lineargradient gradientunits="userSpaceOnUse" id="agvLogo" x1="0" x2="0" y1="4" y2="60">
+<stop stop-color="#89bf55"></stop>
+<stop offset=".52" stop-color="#5e9b2d"></stop>
+<stop offset="1" stop-color="#3f731f"></stop>
+</lineargradient>
+</defs>
+<path d="M32 6 57 51c-8.7-3.2-16.8-4.8-25-4.8S15.7 47.8 7 51L32 6Z" fill="url(#agvLogo)"></path>
+<path d="M31.5 34 21.8 49c6.5-.9 13-.9 19.5 0L31.5 34Z" fill="#11161d" opacity=".96"></path>
+<circle cx="32" cy="25" fill="#11161d" opacity=".96" r="5.2"></circle>
+<path d="M7 54c16.2-5.8 34-5.8 50 0-17.4-2.3-32.6-2.3-50 0Z" fill="url(#agvLogo)"></path>
+</svg>
+<div class="ws-copy">
+<div class="ws-n">Agroventas</div>
+<div class="ws-e">SOFTWARE • AGROINSUMOS S.A.S</div>
+</div>
+<svg class="ws-chev" fill="none" height="10" viewbox="0 0 12 12" width="10">
+<path d="M3 4.5L6 2L9 4.5M3 7.5L6 10L9 7.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path>
+</svg>
+</div>
+<div class="side-search">
+<svg fill="none" height="11" viewbox="0 0 12 12" width="11">
+<circle cx="5" cy="5" r="3" stroke="currentColor" stroke-width="1.3"></circle>
+<path d="M7.5 7.5L10 10" stroke="currentColor" stroke-linecap="round" stroke-width="1.3"></path>
+</svg>
+    Buscar…<span class="kbd">Ctrl+K</span>
+</div>
+<div class="side-scroll">
+<div class="ss"><span>Operaciones</span></div>
+<ul class="navlist">
+<li class="nav active">
+<svg fill="none" viewbox="0 0 15 15">
+<rect height="5" stroke="currentColor" stroke-width="1.2" width="5" x="2" y="2"></rect>
+<rect height="5" stroke="currentColor" stroke-width="1.2" width="5" x="8" y="2"></rect>
+<rect height="5" stroke="currentColor" stroke-width="1.2" width="5" x="2" y="8"></rect>
+<rect height="5" stroke="currentColor" stroke-width="1.2" width="5" x="8" y="8"></rect>
+</svg>
+        Vista General
+      </li>
+<li class="nav" onclick="location.href='01-nueva-orden.html'">
+<svg fill="none" viewbox="0 0 15 15">
+<rect height="11" stroke="currentColor" stroke-width="1.2" width="10" x="2.5" y="2"></rect>
+<path d="M5 5.5h5M5 7.5h5M5 9.5h3" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+</svg>
+        Pedidos <span class="pill">14 nuevo</span>
+</li>
+<li class="nav">
+<svg fill="none" viewbox="0 0 15 15">
+<rect height="9" stroke="currentColor" stroke-width="1.2" width="10" x="2.5" y="3"></rect>
+<path d="M5 2v2M10 2v2" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+<path d="M5 7.5h5M5 9.5h3" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+</svg>
+        Cotizaciones
+      </li>
+<li class="nav" onclick="location.href='04-inventario.html'">
+<svg fill="none" viewbox="0 0 15 15">
+<path d="M2.5 5.5L7.5 3L12.5 5.5V11.5L7.5 14L2.5 11.5V5.5Z" stroke="currentColor" stroke-width="1.2"></path>
+<path d="M7.5 3v11M2.5 5.5l5 3 5-3" stroke="currentColor" stroke-width="1.1"></path>
+</svg>
+        Inventario <span class="cnt">2.4k</span>
+</li>
+<li class="nav">
+<svg fill="none" viewbox="0 0 15 15">
+<path d="M7.5 2L13 4V7c0 3.5-2.5 5.5-5.5 6C2.5 12.5 2 9 2 7V4L7.5 2Z" stroke="currentColor" stroke-width="1.2"></path>
+<path d="M5.5 7l1.5 1.5 2.5-2.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"></path>
+</svg>
+        Trazabilidad
+      </li>
+<li class="nav">
+<svg fill="none" viewbox="0 0 15 15">
+<path d="M2 11.5l3.5-5 2.5 2.5 2.5-4L13 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"></path>
+<rect height="12" stroke="currentColor" stroke-width="1.1" width="12" x="1.5" y="1.5"></rect>
+</svg>
+        Reportes <span class="beta-tag">BETA</span>
+</li>
+</ul>
+<div class="ss"><span>Facturación</span></div>
+<ul class="navlist">
+<li class="nav" onclick="location.href='03-facturacion.html'">
+<svg fill="none" viewbox="0 0 15 15">
+<path d="M3 2h9v11H3V2Z" stroke="currentColor" stroke-width="1.2"></path>
+<path d="M5 5.5h5M5 7.5h5M5 9.5h3" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+</svg>
+        Facturación
+      </li>
+<li class="nav" onclick="location.href='05-despacho.html'">
+<svg fill="none" viewbox="0 0 15 15">
+<rect height="5.5" stroke="currentColor" stroke-width="1.2" width="8.5" x="1.5" y="6"></rect>
+<path d="M10 7.5l3 1.2v2.8h-3V7.5Z" stroke="currentColor" stroke-width="1.2"></path>
+<circle cx="4" cy="12.2" r="1.2" stroke="currentColor" stroke-width="1.1"></circle>
+<circle cx="11.5" cy="12.2" r="1.2" stroke="currentColor" stroke-width="1.1"></circle>
+</svg>
+        Despacho <span class="live-dot"></span>
+</li>
+<li class="nav">
+<svg fill="none" viewbox="0 0 15 15">
+<path d="M2 10.5h11M4.5 10.5V5.5M7.5 10.5V3.5M10.5 10.5V7" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+</svg>
+        Cartera
+      </li>
+</ul>
+<div class="ss"><span>Zonas Activas</span></div>
+<ul class="navlist">
+<li class="pin"><span class="sw" style="background:#3c78cc;"></span>Zona Norte <span class="pmeta">58</span></li>
+<li class="pin"><span class="sw" style="background:#c98a17;"></span>Zona Centro <span class="pmeta">31</span></li>
+<li class="pin"><span class="sw" style="background:#e05030;"></span>Zona Sur <span class="pmeta">24</span></li>
+<li class="pin"><span class="sw" style="background:#5e9b2d;"></span>Meta · Llanos <span class="pmeta">12</span></li>
+</ul>
+<div class="ss"><span>Administración</span></div>
+<ul class="navlist">
+<li class="nav">
+<svg fill="none" viewbox="0 0 15 15">
+<circle cx="7.5" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.2"></circle>
+<path d="M2.5 13c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+</svg>
+        Clientes
+      </li>
+<li class="nav">
+<svg fill="none" viewbox="0 0 15 15">
+<circle cx="7.5" cy="7.5" r="2" stroke="currentColor" stroke-width="1.2"></circle>
+<path d="M7.5 2v1.5M7.5 11.5V13M2 7.5h1.5M11.5 7.5H13" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+<path d="M4.2 4.2l1.1 1.1M9.7 9.7l1.1 1.1M4.2 10.8l1.1-1.1M9.7 5.3l1.1-1.1" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+</svg>
+        Configuración
+      </li>
+<li class="nav" onclick="location.href='06-auditoria.html'">
+<svg fill="none" viewbox="0 0 15 15">
+<path d="M7.5 2L13 4.5V8c0 3-2.5 5-5.5 5S2 11 2 8V4.5L7.5 2Z" stroke="currentColor" stroke-width="1.2"></path>
+<path d="M5 7.5l1.5 1.5 3-3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"></path>
+</svg>
+        Auditoría
+      </li>
+<li class="nav">
+<svg fill="none" viewbox="0 0 15 15">
+<circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="1.2"></circle>
+<path d="M7.5 10V9c0-1 1-1.5 1-2.5a1.5 1.5 0 00-3 0" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+<circle cx="7.5" cy="11" fill="currentColor" r=".6"></circle>
+</svg>
+        Ayuda y Docs
+      </li>
+</ul>
+</div>
+<div class="side-foot">
+<div class="info-card">
+<div class="info-top">
+<div class="info-mark">
+<svg fill="none" height="13" viewbox="0 0 16 16" width="13">
+<path d="M8 1.5L14 4.5V8.5C14 12 11 14 8 14.5C5 14 2 12 2 8.5V4.5L8 1.5Z" stroke="currentColor" stroke-width="1.4"></path>
+<path d="M5 8l2 2 4-3.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"></path>
+</svg>
+</div>
+<div>
+<div class="info-title">Bodega Principal</div>
+<div class="info-sub">en línea</div>
+</div>
+</div>
+<div class="info-stats">
+<div class="info-stat"><small>Pedidos</small><b>34</b></div>
+<div class="info-stat"><small>Stock</small><b>2.4k</b></div>
+<div class="info-stat"><small>Sync</small><b style="color:#60b840;">OK</b></div>
+</div>
+<div class="info-note">
+<span class="info-dot"></span>Dispatch board estable · sync 14:32
+      </div>
+</div>
+</div>
+</aside>
+<main class="main">
+<div class="pageheader">
+<div class="page-crumbs">
+<span class="okmark">✓</span>
+<span class="sep">/</span>
+<span class="here">Vista General</span>
+</div>
+<div class="page-actions">
+<button class="btn ghost" type="button">Exportar CSV</button>
+<a class="btn primary" href="01-nueva-orden.html" style="text-decoration:none;">+ Nuevo pedido</a>
+<div class="hdr-sep"></div>
+<button class="btn icon" title="Notificaciones" type="button">
+<svg fill="none" height="14" viewbox="0 0 16 16" width="14">
+<path d="M8 2a5 5 0 00-5 5v3l-1 1.5h12L13 10V7a5 5 0 00-5-5Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.3"></path>
+<path d="M6.5 13.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-linecap="round" stroke-width="1.3"></path>
+</svg>
+<span class="dot-alert"></span>
+</button>
+<div class="userpill">
+<div class="av-mini">CR</div>
+<div>
+<span class="name">Carlos Rodríguez</span>
+<span class="role">Admin · insumos-norte</span>
+</div>
+</div>
+</div>
+</div>
+<div class="page-body dash-body">
+<div class="dash-wrap">
+<section aria-label="Métricas principales" class="metric-grid">
+<article class="metric-card blue">
+<div class="metric-icon">i</div>
+<div class="metric-copy"><div class="metric-label">Pedidos hoy</div><div class="metric-note">+3 vs ayer</div></div>
+<div class="metric-main"><span class="metric-value">14</span></div>
+</article>
+<article class="metric-card amber">
+<div class="metric-icon">!</div>
+<div class="metric-copy"><div class="metric-label">En pasarela</div><div class="metric-note">Oceanic</div></div>
+<div class="metric-main"><span class="metric-value">6</span><span class="metric-dot amber pulse"></span></div>
+</article>
+<article class="metric-card red">
+<div class="metric-icon">×</div>
+<div class="metric-copy"><div class="metric-label">Pendientes stock</div><div class="metric-note">Cola FIFO · COSMO R bloqueado</div></div>
+<div class="metric-main"><span class="metric-value">1</span><span class="metric-dot red"></span></div>
+</article>
+<article class="metric-card green">
+<div class="metric-icon">✓</div>
+<div class="metric-copy"><div class="metric-label">Entregados semana</div><div class="metric-note">Despacho cerrado</div></div>
+<div class="metric-main"><span class="metric-value">9</span><span class="metric-dot green"></span></div>
+</article>
+</section>
+<section class="dash-panel">
+<div class="dash-panel-head">
+<div class="table-title">
+<h3>Pedidos recientes</h3>
+<div class="sub">Seguimiento operativo y estado Oceanic</div>
+</div>
+<div class="table-head-tools">
+<div class="date-range-picker" id="dashDatePicker">
+<button class="dash-date-btn" id="datePrev" title="Día anterior" type="button">‹</button>
+<input class="dash-date-display" id="dashDateDisplay" readonly="" value="Hoy · lun, 25 may 2026"/>
+<button class="dash-date-btn" id="dateOpen" title="Abrir calendario" type="button">
+<svg fill="none" height="12" viewbox="0 0 14 14" width="12"><rect height="10" stroke="currentColor" stroke-width="1.2" width="11" x="1.5" y="2.5"></rect><path d="M4 1.5v2M10 1.5v2M1.5 6h11" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path></svg>
+</button>
+<button class="dash-date-btn" id="dateNext" title="Día siguiente" type="button">›</button>
+<div class="dash-date-popup" id="dashDatePopup">
+<div class="dp-header compact">
+<button class="dp-nav" id="dpPrev" type="button">‹</button>
+<span class="dp-mth" id="dpMth"></span>
+<button class="dp-nav" id="dpNext" type="button">›</button>
+</div>
+<div class="dp-grid compact" id="dpGrid"></div>
+</div>
+</div>
+<button class="head-filter-btn" type="button">Estado <svg fill="none" height="6" viewbox="0 0 10 6" width="8"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></button>
+<button class="head-filter-btn" type="button">Grupo producto <svg fill="none" height="6" viewbox="0 0 10 6" width="8"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></button>
+<button class="head-filter-btn" type="button">Vendedor <svg fill="none" height="6" viewbox="0 0 10 6" width="8"><path d="M1 1l4 4 4-4" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path></svg></button>
+<div class="searchbox inline">
+<svg fill="none" height="12" viewbox="0 0 12 12" width="12"><circle cx="5" cy="5" r="3" stroke="currentColor" stroke-width="1.3"></circle><path d="M7.5 7.5L10 10" stroke="currentColor" stroke-linecap="round" stroke-width="1.3"></path></svg>
+<input class="field" placeholder="Buscar OP, cliente o NIT…" type="text"/>
+</div>
+<span class="badge blue"><span class="dot"></span>34 pedidos</span>
+</div>
+</div>
+<div class="order-table-wrap">
+<table class="order-table">
+<thead>
+<tr>
+<th>OP # <span class="sort">↕</span></th>
+<th>Vendedor <span class="sort">↕</span></th>
+<th>F. Solicitada <span class="sort">↕</span></th>
+<th>F. Envío Oceanic <span class="sort">↕</span></th>
+<th>Cliente <span class="sort">↕</span></th>
+<th>Destino <span class="sort">↕</span></th>
+<th>Productos <span class="sort">↕</span></th>
+<th class="num">Total <span class="sort">↕</span></th>
+<th>Estado <span class="sort">↕</span></th>
+<th>Oceanic <span class="sort">↕</span></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr class="order-row" data-target="detail-094">
+<td><a class="op-link" href="#">OP-2026-0094</a></td><td class="seller">M.Torres</td><td>25 may</td><td class="muted">—</td>
+<td class="client">Agropecuaria del Valle S.A.</td><td><span class="destination">Finca La Esperanza, Pereira</span></td><td class="products-mini">5 items</td><td class="total-cell">$25.125.450</td>
+<td><span class="status-badge amber">⚠ Requiere validación</span></td><td><span class="muted">—</span></td><td class="actions-cell"><button aria-label="Acciones del pedido" class="action-btn" title="Acciones" type="button">···</button></td>
+</tr>
+<tr class="detail-row" id="detail-094">
+<td class="detail-cell" colspan="11"><div class="native-detail"><table class="native-product-table"><thead><tr><th>Producto</th><th>Grupo</th><th>Unidad</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th>Estado</th></tr></thead><tbody><tr><td><span class="nd-name">DUAL GOLD 960 EC X 20</span><span class="nd-code">100001 · SYNGENTA S.A.</span></td><td>HERBICIDAS</td><td>LITROS</td><td class="num strong">10</td><td class="num money">$1.980.000</td><td class="num money">$19.800.000</td><td><span class="status-badge neutral">Base</span></td></tr><tr><td><span class="nd-name">ANTRACOL WP 70 X 400</span><span class="nd-code">100132 · BAYER S.A.</span></td><td>FUNGICIDAS</td><td>GRAMOS</td><td class="num strong">20</td><td class="num money">$25.000</td><td class="num money">$500.000</td><td><span class="status-badge amber">Precio especial</span></td></tr><tr><td><span class="nd-name">AUDAX FS 600 X CC</span><span class="nd-code">100229 · BAYER S.A.</span></td><td>INSECTICIDAS</td><td>CC</td><td class="num strong">500</td><td class="num money">$310</td><td class="num money">$155.000</td><td><span class="status-badge neutral">Base</span></td></tr><tr><td><span class="nd-name">COSMO R 14-8-19 X 12</span><span class="nd-code">100365 · COSMOAGRO S.A.</span></td><td>FERTILIZANTES</td><td>KILOGRAMOS</td><td class="num strong">3</td><td class="num money">$108.000</td><td class="num money">$324.000</td><td><span class="status-badge red">Sin stock</span></td></tr><tr><td><span class="nd-name">COSMO-OIL EO X 200</span><span class="nd-code">100318 · COSMOAGRO S.A.</span></td><td>COADYUDANTES</td><td>LITROS</td><td class="num strong">1</td><td class="num money">$3.150.000</td><td class="num money">$3.150.000</td><td><span class="status-badge amber">Stock bajo</span></td></tr></tbody></table></div></td>
+</tr>
+<tr class="order-row" data-target="detail-093">
+<td><a class="op-link" href="#">OP-2026-0093</a></td><td class="seller">C.Muñoz</td><td>24 may</td><td class="muted">20 may 14:32</td>
+<td class="client">Inversiones Agro Norte Ltda.</td><td><span class="destination">Lote 4, Dosquebradas</span></td><td class="products-mini">2 items</td><td class="total-cell">$21.800.000</td>
+<td><span class="status-badge blue">En pasarela</span></td><td><span class="oc-chip blue">a59…f14</span></td><td class="actions-cell"><button aria-label="Acciones del pedido" class="action-btn" title="Acciones" type="button">···</button></td>
+</tr>
+<tr class="detail-row" id="detail-093">
+<td class="detail-cell" colspan="11"><div class="native-detail"><table class="native-product-table"><thead><tr><th>Producto</th><th>Grupo</th><th>Unidad</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th>Estado</th></tr></thead><tbody><tr><td><span class="nd-name">DUAL GOLD 960 EC X 20</span><span class="nd-code">100001 · SYNGENTA S.A.</span></td><td>HERBICIDAS</td><td>LITROS</td><td class="num strong">10</td><td class="num money">$1.980.000</td><td class="num money">$19.800.000</td><td><span class="status-badge blue">Oceanic</span></td></tr><tr><td><span class="nd-name">ANTRACOL WP 70 X 400</span><span class="nd-code">100132 · BAYER S.A.</span></td><td>FUNGICIDAS</td><td>GRAMOS</td><td class="num strong">80</td><td class="num money">$25.000</td><td class="num money">$2.000.000</td><td><span class="status-badge blue">Oceanic</span></td></tr></tbody></table></div></td>
+</tr>
+<tr class="order-row" data-target="detail-092">
+<td><a class="op-link" href="#">OP-2026-0092</a></td><td class="seller">M.Torres</td><td>23 may</td><td class="muted">19 may 09:15</td>
+<td class="client">Coop. Agricultores del Eje</td><td><span class="destination">Hacienda San Marcos, Sta. Rosa de Cabal</span></td><td class="products-mini">3 items</td><td class="total-cell">$12.800.000</td>
+<td><span class="status-badge green">Procesado</span></td><td><span class="oc-chip">IZ-5396</span></td><td class="actions-cell"><button aria-label="Acciones del pedido" class="action-btn" title="Acciones" type="button">···</button></td>
+</tr>
+<tr class="detail-row" id="detail-092">
+<td class="detail-cell" colspan="11"><div class="native-detail"><table class="native-product-table"><thead><tr><th>Producto</th><th>Grupo</th><th>Unidad</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th>Estado</th></tr></thead><tbody><tr><td><span class="nd-name">AUDAX FS 600 X CC</span><span class="nd-code">100229 · BAYER S.A.</span></td><td>INSECTICIDAS</td><td>CC</td><td class="num strong">2000</td><td class="num money">$310</td><td class="num money">$620.000</td><td><span class="status-badge green">Procesado</span></td></tr><tr><td><span class="nd-name">COSMO-OIL EO X 200</span><span class="nd-code">100318 · COSMOAGRO S.A.</span></td><td>COADYUDANTES</td><td>LITROS</td><td class="num strong">2</td><td class="num money">$3.150.000</td><td class="num money">$6.300.000</td><td><span class="status-badge green">Procesado</span></td></tr><tr><td><span class="nd-name">ANTRACOL WP 70 X 400</span><span class="nd-code">100132 · BAYER S.A.</span></td><td>FUNGICIDAS</td><td>GRAMOS</td><td class="num strong">235</td><td class="num money">$25.000</td><td class="num money">$5.880.000</td><td><span class="status-badge green">Procesado</span></td></tr></tbody></table></div></td>
+</tr>
+<tr class="order-row tint-orange" data-target="detail-091">
+<td><a class="op-link" href="#">OP-2026-0091</a></td><td class="seller">L.Vargas</td><td>22 may</td><td class="muted">—</td>
+<td class="client">Agroservicios La Palmera</td><td><span class="destination">Finca Bella Vista, Armenia</span></td><td class="products-mini">1 item</td><td class="total-cell">$324.000</td>
+<td><span class="status-badge orange">Pendiente stock</span></td><td><span class="muted">—</span></td><td class="actions-cell"><button aria-label="Acciones del pedido" class="action-btn" title="Acciones" type="button">···</button></td>
+</tr>
+<tr class="detail-row" id="detail-091">
+<td class="detail-cell" colspan="11"><div class="native-detail"><table class="native-product-table"><thead><tr><th>Producto</th><th>Grupo</th><th>Unidad</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th>Estado</th></tr></thead><tbody><tr><td><span class="nd-name">COSMO R 14-8-19 X 12</span><span class="nd-code">100365 · COSMOAGRO S.A.</span></td><td>FERTILIZANTES</td><td>KILOGRAMOS</td><td class="num strong">3</td><td class="num money">$108.000</td><td class="num money">$324.000</td><td><span class="status-badge red">Sin stock</span></td></tr></tbody></table></div></td>
+</tr>
+<tr class="order-row" data-target="detail-090">
+<td><a class="op-link" href="#">OP-2026-0090</a></td><td class="seller">C.Muñoz</td><td>21 may</td><td class="muted">17 may 11:20</td>
+<td class="client">Distribuidora Campos Verdes</td><td><span class="destination">Bodega Central, Pereira</span></td><td class="products-mini">4 items</td><td class="total-cell">$5.670.000</td>
+<td><span class="status-badge green solid">Entregado</span></td><td><span class="oc-chip">IZ-5391</span></td><td class="actions-cell"><button aria-label="Acciones del pedido" class="action-btn" title="Acciones" type="button">···</button></td>
+</tr>
+<tr class="detail-row" id="detail-090">
+<td class="detail-cell" colspan="11"><div class="native-detail"><table class="native-product-table"><thead><tr><th>Producto</th><th>Grupo</th><th>Unidad</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th>Estado</th></tr></thead><tbody><tr><td><span class="nd-name">AUDAX FS 600 X CC</span><span class="nd-code">100229 · BAYER S.A.</span></td><td>INSECTICIDAS</td><td>CC</td><td class="num strong">3000</td><td class="num money">$310</td><td class="num money">$930.000</td><td><span class="status-badge green">Entregado</span></td></tr><tr><td><span class="nd-name">ANTRACOL WP 70 X 400</span><span class="nd-code">100132 · BAYER S.A.</span></td><td>FUNGICIDAS</td><td>GRAMOS</td><td class="num strong">60</td><td class="num money">$25.000</td><td class="num money">$1.500.000</td><td><span class="status-badge green">Entregado</span></td></tr><tr><td><span class="nd-name">COSMO R 14-8-19 X 12</span><span class="nd-code">100365 · COSMOAGRO S.A.</span></td><td>FERTILIZANTES</td><td>KILOGRAMOS</td><td class="num strong">15</td><td class="num money">$108.000</td><td class="num money">$1.620.000</td><td><span class="status-badge green">Entregado</span></td></tr><tr><td><span class="nd-name">COSMO-OIL EO X 200</span><span class="nd-code">100318 · COSMOAGRO S.A.</span></td><td>COADYUDANTES</td><td>LITROS</td><td class="num strong">0.5</td><td class="num money">$3.240.000</td><td class="num money">$1.620.000</td><td><span class="status-badge green">Entregado</span></td></tr></tbody></table></div></td>
+</tr>
+<tr class="order-row" data-target="detail-089">
+<td><a class="op-link" href="#">OP-2026-0089</a></td><td class="seller">M.Torres</td><td>20 may</td><td class="muted">16 may 08:45</td>
+<td class="client">Agropecuaria del Valle S.A.</td><td><span class="destination">Lote 3, Pereira</span></td><td class="products-mini">3 items</td><td class="total-cell">$8.920.000</td>
+<td><span class="status-badge green solid">Entregado</span></td><td><span class="oc-chip">IZ-5388</span></td><td class="actions-cell"><button aria-label="Acciones del pedido" class="action-btn" title="Acciones" type="button">···</button></td>
+</tr>
+<tr class="detail-row" id="detail-089">
+<td class="detail-cell" colspan="11"><div class="native-detail"><table class="native-product-table"><thead><tr><th>Producto</th><th>Grupo</th><th>Unidad</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th>Estado</th></tr></thead><tbody><tr><td><span class="nd-name">DUAL GOLD 960 EC X 20</span><span class="nd-code">100001 · SYNGENTA S.A.</span></td><td>HERBICIDAS</td><td>LITROS</td><td class="num strong">3</td><td class="num money">$1.980.000</td><td class="num money">$5.940.000</td><td><span class="status-badge green">Entregado</span></td></tr><tr><td><span class="nd-name">ANTRACOL WP 70 X 400</span><span class="nd-code">100132 · BAYER S.A.</span></td><td>FUNGICIDAS</td><td>GRAMOS</td><td class="num strong">40</td><td class="num money">$25.000</td><td class="num money">$1.000.000</td><td><span class="status-badge green">Entregado</span></td></tr><tr><td><span class="nd-name">AUDAX FS 600 X CC</span><span class="nd-code">100229 · BAYER S.A.</span></td><td>INSECTICIDAS</td><td>CC</td><td class="num strong">6387</td><td class="num money">$310</td><td class="num money">$1.980.000</td><td><span class="status-badge green">Entregado</span></td></tr></tbody></table></div></td>
+</tr>
+<tr class="order-row tint-red" data-target="detail-088">
+<td><a class="op-link" href="#">OP-2026-0088</a></td><td class="seller">L.Vargas</td><td>19 may</td><td class="muted">—</td>
+<td class="client">Semillas Norte S.A.</td><td><span class="destination">Finca La Unión, Manizales</span></td><td class="products-mini">2 items</td><td class="total-cell">$1.680.000</td>
+<td><span class="status-badge red">Error Oceanic</span></td><td><span class="oc-chip red">ERR: cod. 100318</span></td><td class="actions-cell"><button aria-label="Acciones del pedido" class="action-btn" title="Acciones" type="button">···</button></td>
+</tr>
+<tr class="detail-row" id="detail-088">
+<td class="detail-cell" colspan="11"><div class="native-detail"><table class="native-product-table"><thead><tr><th>Producto</th><th>Grupo</th><th>Unidad</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th>Estado</th></tr></thead><tbody><tr><td><span class="nd-name">COSMO-OIL EO X 200</span><span class="nd-code">100318 · COSMOAGRO S.A.</span></td><td>COADYUDANTES</td><td>LITROS</td><td class="num strong">0.4</td><td class="num money">$3.150.000</td><td class="num money">$1.260.000</td><td><span class="status-badge red">Error cod. 100318</span></td></tr><tr><td><span class="nd-name">AUDAX FS 600 X CC</span><span class="nd-code">100229 · BAYER S.A.</span></td><td>INSECTICIDAS</td><td>CC</td><td class="num strong">1355</td><td class="num money">$310</td><td class="num money">$420.000</td><td><span class="status-badge amber">Pendiente</span></td></tr></tbody></table></div></td>
+</tr>
+<tr class="order-row tint-amber" data-target="detail-087">
+<td><a class="op-link" href="#">OP-2026-0087</a></td><td class="seller">C.Muñoz</td><td>18 may</td><td class="muted">13 may 16:30</td>
+<td class="client">Inversiones Agro Norte Ltda.</td><td><span class="destination">Hacienda El Nogal, Chinchiná</span></td><td class="products-mini">3 items</td><td class="total-cell">$6.200.000</td>
+<td><span class="status-badge blue">En pasarela</span></td><td><span class="oc-chip amber">5 días ⚠</span></td><td class="actions-cell"><button aria-label="Acciones del pedido" class="action-btn" title="Acciones" type="button">···</button></td>
+</tr>
+<tr class="detail-row" id="detail-087">
+<td class="detail-cell" colspan="11"><div class="native-detail"><table class="native-product-table"><thead><tr><th>Producto</th><th>Grupo</th><th>Unidad</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th>Estado</th></tr></thead><tbody><tr><td><span class="nd-name">ANTRACOL WP 70 X 400</span><span class="nd-code">100132 · BAYER S.A.</span></td><td>FUNGICIDAS</td><td>GRAMOS</td><td class="num strong">20</td><td class="num money">$25.000</td><td class="num money">$500.000</td><td><span class="status-badge blue">Pasarela</span></td></tr><tr><td><span class="nd-name">COSMO R 14-8-19 X 12</span><span class="nd-code">100365 · COSMOAGRO S.A.</span></td><td>FERTILIZANTES</td><td>KILOGRAMOS</td><td class="num strong">25</td><td class="num money">$108.000</td><td class="num money">$2.700.000</td><td><span class="status-badge blue">Pasarela</span></td></tr><tr><td><span class="nd-name">COSMO-OIL EO X 200</span><span class="nd-code">100318 · COSMOAGRO S.A.</span></td><td>COADYUDANTES</td><td>LITROS</td><td class="num strong">1</td><td class="num money">$3.000.000</td><td class="num money">$3.000.000</td><td><span class="status-badge amber">Pasarela 5 días</span></td></tr></tbody></table></div></td>
+</tr>
+<tr class="order-row" data-target="detail-086">
+<td><a class="op-link" href="#">OP-2026-0086</a></td><td class="seller">M.Torres</td><td>17 may</td><td class="muted">12 may 10:10</td>
+<td class="client">Coop. Agricultores del Eje</td><td><span class="destination">Lote 2, Armenia</span></td><td class="products-mini">2 items</td><td class="total-cell">$3.890.000</td>
+<td><span class="status-badge green">Procesado</span></td><td><span class="oc-chip">IZ-5380</span></td><td class="actions-cell"><button aria-label="Acciones del pedido" class="action-btn" title="Acciones" type="button">···</button></td>
+</tr>
+<tr class="detail-row" id="detail-086">
+<td class="detail-cell" colspan="11"><div class="native-detail"><table class="native-product-table"><thead><tr><th>Producto</th><th>Grupo</th><th>Unidad</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th>Estado</th></tr></thead><tbody><tr><td><span class="nd-name">DUAL GOLD 960 EC X 20</span><span class="nd-code">100001 · SYNGENTA S.A.</span></td><td>HERBICIDAS</td><td>LITROS</td><td class="num strong">1</td><td class="num money">$1.980.000</td><td class="num money">$1.980.000</td><td><span class="status-badge green">Procesado</span></td></tr><tr><td><span class="nd-name">COSMO-OIL EO X 200</span><span class="nd-code">100318 · COSMOAGRO S.A.</span></td><td>COADYUDANTES</td><td>LITROS</td><td class="num strong">0.61</td><td class="num money">$3.131.147</td><td class="num money">$1.910.000</td><td><span class="status-badge green">Procesado</span></td></tr></tbody></table></div></td>
+</tr>
+<tr class="order-row" data-target="detail-085">
+<td><a class="op-link" href="#">OP-2026-0085</a></td><td class="seller">L.Vargas</td><td>16 may</td><td class="muted">11 may 09:00</td>
+<td class="client">Agroservicios La Palmera</td><td><span class="destination">Finca El Vergel, Pereira</span></td><td class="products-mini">4 items</td><td class="total-cell">$9.100.000</td>
+<td><span class="status-badge green solid">Entregado</span></td><td><span class="oc-chip">IZ-5375</span></td><td class="actions-cell"><button aria-label="Acciones del pedido" class="action-btn" title="Acciones" type="button">···</button></td>
+</tr>
+<tr class="detail-row" id="detail-085">
+<td class="detail-cell" colspan="11"><div class="native-detail"><table class="native-product-table"><thead><tr><th>Producto</th><th>Grupo</th><th>Unidad</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Subtotal</th><th>Estado</th></tr></thead><tbody><tr><td><span class="nd-name">DUAL GOLD 960 EC X 20</span><span class="nd-code">100001 · SYNGENTA S.A.</span></td><td>HERBICIDAS</td><td>LITROS</td><td class="num strong">2</td><td class="num money">$1.980.000</td><td class="num money">$3.960.000</td><td><span class="status-badge green">Entregado</span></td></tr><tr><td><span class="nd-name">ANTRACOL WP 70 X 400</span><span class="nd-code">100132 · BAYER S.A.</span></td><td>FUNGICIDAS</td><td>GRAMOS</td><td class="num strong">50</td><td class="num money">$25.000</td><td class="num money">$1.250.000</td><td><span class="status-badge green">Entregado</span></td></tr><tr><td><span class="nd-name">COSMO R 14-8-19 X 12</span><span class="nd-code">100365 · COSMOAGRO S.A.</span></td><td>FERTILIZANTES</td><td>KILOGRAMOS</td><td class="num strong">20</td><td class="num money">$108.000</td><td class="num money">$2.160.000</td><td><span class="status-badge green">Entregado</span></td></tr><tr><td><span class="nd-name">AUDAX FS 600 X CC</span><span class="nd-code">100229 · BAYER S.A.</span></td><td>INSECTICIDAS</td><td>CC</td><td class="num strong">5581</td><td class="num money">$310</td><td class="num money">$1.730.000</td><td><span class="status-badge green">Entregado</span></td></tr></tbody></table></div></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="bottom-status">
+<span>Listo · 34 pedidos · Página 1 de 4</span>
+<div class="pager">
+<button class="date-nav" type="button">‹</button>
+<span class="page-num">1</span>
+<button class="date-nav" type="button">›</button>
+</div>
+</div>
+</section>
+</div>
+</div>
+<div class="footer">
+    Vista General · 34 pedidos activos · insumos-norte
+    <span style="margin-left:auto;">Agroventas v1.0 · Producción · insumos-norte</span>
+</div>
+</main>
+</div>
+</div>
+<script>
+(function(){
+  document.querySelectorAll('.order-row').forEach(function(row){
+    row.addEventListener('click',function(e){
+      if(e.target.closest('a,.action-btn')) return;
+      var id=this.getAttribute('data-target');
+      var detail=document.getElementById(id);
+      var open=detail.classList.contains('open');
+      document.querySelectorAll('.detail-row.open').forEach(function(r){r.classList.remove('open');});
+      document.querySelectorAll('.order-row.expanded').forEach(function(r){r.classList.remove('expanded');});
+      if(!open){detail.classList.add('open');this.classList.add('expanded');}
+    });
+  });
+
+  document.querySelectorAll('.action-btn').forEach(function(btn){btn.addEventListener('click',function(e){e.stopPropagation();});});
+
+  var MONTHS=['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  var SHORT=['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+  var DOW=['D','L','M','M','J','V','S'];
+  var DAY=['dom','lun','mar','mié','jue','vie','sáb'];
+  var current=new Date(2026,4,25);
+  var viewY=2026, viewM=4;
+  var popup=document.getElementById('dashDatePopup');
+  var display=document.getElementById('dashDateDisplay');
+  function fmt(d){return DAY[d.getDay()]+', '+d.getDate()+' '+SHORT[d.getMonth()]+' '+d.getFullYear();}
+  function setDisplay(){display.value='Hoy · '+fmt(current);}
+  function render(){
+    document.getElementById('dpMth').textContent=MONTHS[viewM]+' '+viewY;
+    var grid=document.getElementById('dpGrid');
+    var html=''; DOW.forEach(function(x){html+='<div class="dp-dow">'+x+'</div>';});
+    var first=new Date(viewY,viewM,1).getDay();
+    var days=new Date(viewY,viewM+1,0).getDate();
+    for(var i=0;i<first;i++) html+='<div class="dp-day dp-empty">0</div>';
+    for(var d=1;d<=days;d++){
+      var sel=current.getFullYear()===viewY&&current.getMonth()===viewM&&current.getDate()===d?' dp-sel':'';
+      html+='<div class="dp-day'+sel+'" data-day="'+d+'">'+d+'</div>';
+    }
+    grid.innerHTML=html;
+    grid.querySelectorAll('.dp-day[data-day]').forEach(function(el){
+      el.addEventListener('click',function(){current=new Date(viewY,viewM,parseInt(this.dataset.day,10));setDisplay();render();popup.classList.remove('open');});
+    });
+  }
+  document.getElementById('dateOpen').addEventListener('click',function(e){e.stopPropagation();popup.classList.toggle('open');render();});
+  display.addEventListener('click',function(e){e.stopPropagation();popup.classList.toggle('open');render();});
+  document.getElementById('datePrev').addEventListener('click',function(){current.setDate(current.getDate()-1);viewY=current.getFullYear();viewM=current.getMonth();setDisplay();render();});
+  document.getElementById('dateNext').addEventListener('click',function(){current.setDate(current.getDate()+1);viewY=current.getFullYear();viewM=current.getMonth();setDisplay();render();});
+  document.getElementById('dpPrev').addEventListener('click',function(e){e.stopPropagation();viewM--;if(viewM<0){viewM=11;viewY--;}render();});
+  document.getElementById('dpNext').addEventListener('click',function(e){e.stopPropagation();viewM++;if(viewM>11){viewM=0;viewY++;}render();});
+  document.addEventListener('click',function(e){if(!e.target.closest('#dashDatePicker')) popup.classList.remove('open');});
+  setDisplay();render();
+})();
+</script>
+</body>
+</html>

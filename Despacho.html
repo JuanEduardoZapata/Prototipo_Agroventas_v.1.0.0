@@ -1,0 +1,2793 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agroventas — Despacho</title>
+<style>
+
+/* shell-nav-anchor reset (unified shell) */
+a.nav{text-decoration:none;color:inherit;}
+a.nav:hover,a.nav:visited,a.nav:active{text-decoration:none;}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden}
+:root{
+  --font:"Segoe UI",Tahoma,Arial,sans-serif;
+  --mono:Consolas,"Courier New",monospace;
+  --ink:#1b2230;--muted:#6c7480;--dim:#98a1ac;
+  --blue:#1e6fb7;--blue2:#6bacd9;
+  --green:#5e9b2d;--green2:#9fca68;--greenDark:#2f5f18;
+  --amber:#c98a17;--red:#bb3725;--purple:#6f43a4;
+  --side:#0d1117;--line:#9098a0;--line2:#c8cdd4;
+  --lightBorder:#8c95a0;--lightLine:#d7dde4;--lightShadow:#b4bcc6;
+  --darkBorder:#02060c;--darkLine:#27313e;
+}
+body{
+  font:12px/1.32 var(--font);color:var(--ink);background:#1a1e24;
+  -webkit-font-smoothing:none;text-rendering:geometricPrecision;
+}
+a{color:inherit;text-decoration:none}
+button{font:inherit}
+.window{width:100%;height:100vh;display:flex;flex-direction:column;background:#dce0e5;overflow:hidden}
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);flex:1;min-height:0;background:#dce0e5}
+
+/* SIDEBAR */
+.side{
+  display:flex;flex-direction:column;height:100%;color:#8e98a8;overflow:hidden;
+  background:radial-gradient(circle at 20% 0%,rgba(94,155,45,.08),transparent 26%),linear-gradient(180deg,#11161d 0%,#0d1219 42%,#090d13 100%);
+  border-right:1px solid var(--darkBorder);
+  box-shadow:inset -1px 0 0 #2e3845,inset -2px 0 0 #000b,1px 0 0 #ffffff08;
+}
+.ws{
+  display:flex;align-items:center;gap:7px;padding:7px 9px;margin:8px 8px 4px;
+  background:linear-gradient(180deg,#1a2230 0%,#121a25 48%,#0b1017 100%);
+  border:1px solid var(--darkBorder);
+  box-shadow:0 0 0 1px var(--darkLine) inset,0 1px rgba(255,255,255,.075) inset,0 -1px rgba(0,0,0,.78) inset,0 3px 8px rgba(0,0,0,.28);
+  cursor:default;
+}
+.ws-logo{width:24px;height:24px;flex:0 0 24px;display:block;filter:drop-shadow(0 -1px 0 #0008) drop-shadow(0 0 3px rgba(94,155,45,.38)) drop-shadow(0 0 7px rgba(94,155,45,.18))}
+.ws-copy{min-width:0;line-height:1.1}.ws-n{font-size:12px;font-weight:700;color:#e4e8f4}.ws-e{font-size:8.2px;color:#687586;margin-top:2px;text-transform:uppercase;letter-spacing:.42px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ws-chev{margin-left:auto;color:#3a4252;flex:0 0 auto}
+.side-search{height:22px;margin:0 8px 3px;padding:0 7px;display:flex;align-items:center;gap:6px;background:#060a0f;border:1px solid var(--darkBorder);color:#4a5868;font-size:11.5px;box-shadow:0 0 0 1px #202933 inset,inset 0 1px 3px rgba(0,0,0,.62),inset 0 -1px 0 #ffffff06;cursor:default}.kbd{margin-left:auto;font-size:9px;color:#3d4858;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);padding:0 4px;letter-spacing:.3px}
+.side-scroll{flex:1;overflow:hidden auto;padding-bottom:6px}.side-scroll::-webkit-scrollbar{width:3px}.side-scroll::-webkit-scrollbar-track{background:transparent}.side-scroll::-webkit-scrollbar-thumb{background:#ffffff12}
+.ss{display:flex;align-items:center;margin:6px 8px 1px;padding:4px 3px 3px;border-bottom:1px solid #1c2430}.ss span{font-size:9px;text-transform:uppercase;letter-spacing:1.6px;color:#4a5668;font-weight:700}.navlist{list-style:none;margin:0;padding:0 5px}
+.nav{display:flex;align-items:center;gap:7px;padding:4px 8px;color:#8a98b0;font-size:11.5px;white-space:nowrap;cursor:default;position:relative;border-left:2px solid transparent}.nav:hover{background:#ffffff08;color:#d0d8e8}.nav.active{background:linear-gradient(90deg,#5e9b2d26 0%,#5e9b2d14 60%,#5e9b2d08 100%);color:#e8f0ff;font-weight:700;border-left-color:var(--green);padding-left:6px}.nav svg{width:13px;height:13px;flex:0 0 13px;color:#4a5668}.nav:hover svg{color:#7a8898}.nav.active svg{color:#89bf55}.pill{margin-left:auto;background:#5e9b2d26;color:#89bf55;font-size:9.5px;padding:1px 6px;font-weight:700;letter-spacing:.2px}.cnt{margin-left:auto;color:#4a5868;font-size:10px;font-variant-numeric:tabular-nums}.live-dot{width:5px;height:5px;border-radius:50%;background:#67b34c;box-shadow:0 0 5px rgba(103,179,76,.8);margin-left:auto}.beta-tag{margin-left:auto;font-size:8.5px;font-weight:700;background:linear-gradient(#6f43a430,#6f43a410);border:1px solid #6f43a448;color:#b99ad2;padding:0 4px;height:14px;display:inline-grid;place-items:center;letter-spacing:.3px}
+.pin{display:flex;align-items:center;gap:7px;padding:3px 8px;color:#7a8aa0;font-size:11px;cursor:default}.pin:hover{background:#ffffff08;color:#c0cad8}.sw{width:8px;height:8px;flex:0 0 8px;border:1px solid rgba(0,0,0,.3)}.pmeta{margin-left:auto;color:#4a5868;font-size:10px;font-variant-numeric:tabular-nums}.side-foot{border-top:1px solid var(--darkBorder);box-shadow:0 0 0 1px #202933 inset,0 1px #ffffff0c inset,0 -1px #000c inset}.info-card{padding:10px 10px 12px;background:linear-gradient(180deg,#0c1118,#080d12)}.info-top{display:flex;align-items:center;gap:8px}.info-mark{width:20px;height:20px;flex:0 0 20px;display:grid;place-items:center;background:linear-gradient(#1a2a1a,#0e1a0e);border:1px solid #1a3018;color:#67b34c}.info-title{color:#dce8f4;font-size:12px;font-weight:700;line-height:1.15}.info-sub{color:#6a7888;font-size:10px;margin-top:2px}.info-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;margin-top:9px}.info-stat{min-width:0;padding:5px 5px 4px;border:1px solid #10181f;background:linear-gradient(180deg,#0e1620,#0a1018);box-shadow:0 1px #ffffff06 inset}.info-stat small{display:block;color:#5a6878;font-size:8.2px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}.info-stat b{color:#c8d8e8;font-size:11px;font-weight:700}.info-note{margin-top:8px;display:flex;align-items:center;gap:6px;color:#6a7888;font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.info-dot{width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#90e070,#4c9830);box-shadow:0 0 0 1px #1a3810,0 0 7px rgba(90,180,60,.75);animation:pulseDot 1.8s ease-in-out infinite}.syn{color:#79bc52;animation:synPulse 1.6s ease-in-out infinite}@keyframes pulseDot{0%,100%{opacity:.7;transform:scale(.92)}50%{opacity:1;transform:scale(1.12)}}@keyframes synPulse{0%,100%{opacity:.5}50%{opacity:1}}
+
+/* MAIN SHELL */
+.main{min-width:0;display:flex;flex-direction:column;background:#dce0e5;overflow:hidden;height:100%}.pageheader{flex:0 0 auto;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 10px;border-bottom:1px solid var(--darkBorder);background:linear-gradient(180deg,#161d26 0%,#121a24 52%,#0d131a 100%);box-shadow:0 0 0 1px var(--darkLine) inset,0 1px #ffffff12 inset,0 -1px #000c inset,0 3px 8px rgba(0,0,0,.28)}.page-crumbs{display:flex;align-items:center;gap:7px;height:100%;font-size:11px;color:#9aa8b8;overflow:hidden;white-space:nowrap}.page-crumbs .okmark{color:#78c060;font-size:10px}.page-crumbs .sep{color:#3a4858;font-size:12px}.page-crumbs .here{color:#e8f0ff;font-weight:700;text-shadow:0 -1px #000}.page-actions{display:flex;align-items:center;gap:6px;height:100%;white-space:nowrap}.hdr-sep{width:1px;height:18px;background:#ffffff10;margin:0 2px}
+.btn{height:22px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:1px solid var(--lightBorder);background:linear-gradient(180deg,#ffffff 0%,#f2f5f7 42%,#e7ebef 64%,#d8dee4 76%,#c8d0d8 100%);box-shadow:0 0 0 1px var(--lightLine) inset,0 1px #ffffff inset,0 -1px var(--lightShadow) inset;color:#1c2028;font:700 11px/1 var(--font);padding:0 9px;white-space:nowrap;text-shadow:0 1px #fff8;cursor:default}.btn.primary{color:#fff;border-color:#274d14;background:linear-gradient(180deg,#9fca68 0%,#78ad42 40%,#5e9b2d 62%,#4c8525 74%,#2f5f18 100%);text-shadow:0 -1px #0009;box-shadow:0 1px #ffffff30 inset,0 -1px #0004 inset}.btn.danger{color:#7a1e16;border-color:#c87870;background:linear-gradient(180deg,#fff7f5,#f5d7d1 58%,#e9bbb2 100%)}.btn.ghost{background:transparent;border-color:transparent;box-shadow:none;text-shadow:none}.btn.icon{width:26px;padding:0;position:relative}.pageheader .btn{border:1px solid #020406!important;border-top-color:#ffffff18!important;background:linear-gradient(180deg,#ffffff12,#00000050)!important;color:#d8e4f0!important;text-shadow:0 -1px #0008!important;box-shadow:0 1px #ffffff14 inset,0 -1px #000c inset!important}.pageheader .btn.ghost{background:transparent!important;border-color:rgba(255,255,255,.15)!important;box-shadow:none!important;color:#a0b0c0!important}.pageheader .btn.primary{background:linear-gradient(180deg,#9fca68 0%,#78ad42 40%,#5e9b2d 62%,#4c8525 74%,#2f5f18 100%)!important;border-color:#274d14!important;color:#fff!important}.dot-alert{position:absolute;top:-5px;right:-5px;min-width:13px;height:13px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#ef8070,#c03020);border:1px solid #6c1008;box-shadow:0 0 4px rgba(192,48,32,.7);font:700 8px var(--font);color:white}.userpill{height:26px;display:flex;align-items:center;gap:7px;white-space:nowrap;cursor:default}.pageheader .userpill{border:1px solid #020406!important;border-top-color:#ffffff18!important;background:linear-gradient(180deg,#ffffff10,#00000050)!important;box-shadow:0 1px #ffffff14 inset,0 -1px #000c inset!important;padding:0 8px 0 3px!important}.av-mini{width:20px;height:20px;display:inline-grid;place-items:center;color:#fff;background:linear-gradient(180deg,#70b8e0 0%,#4f9fd3 40%,#3188c7 62%,#2274b9 74%,#1558a0 100%);border:1px solid #0a3358;font-weight:800;font-size:10px;box-shadow:0 1px #ffffff60 inset;flex:0 0 20px}.userpill .name{display:block;font-weight:700;line-height:1.05;font-size:11.5px;color:#e8f0ff}.userpill .role{display:block;font-size:10px;color:#8098b0;line-height:1.05}.chev{color:#566476;font-size:10px;margin-left:2px}
+
+/* COMMON UI */
+.page-body{flex:1;min-height:0;overflow:hidden;padding:8px}.panel{background:#fff;border:1px solid var(--lightBorder);box-shadow:0 0 0 1px var(--lightLine) inset,0 1px #fff inset,0 -1px var(--lightShadow) inset,0 1px 3px rgba(20,28,38,.10);min-width:0}.head{min-height:34px;padding:5px 8px;display:flex;align-items:center;justify-content:space-between;gap:8px;background:linear-gradient(180deg,#f4f6f9,#eaecf0 55%,#dfe5eb);border-bottom:1px solid #a5afb9}.head h3{font-size:12px;font-weight:800;color:#1a2028;margin:0}.sub{font-size:10px;color:#6c7480}.field{height:22px;background:linear-gradient(180deg,#ffffff,#fcfdfe);border:1px solid var(--lightBorder);padding:0 6px;font:12px var(--font);color:#1c2028;box-shadow:0 0 0 1px var(--lightLine) inset,0 1px #fff inset,0 -1px var(--lightShadow) inset,inset 0 1px 2px rgba(0,0,0,.08);outline:none}.field:focus{border-color:#4d83bf;box-shadow:0 0 0 1px var(--lightLine) inset,0 1px #fff inset,0 -1px var(--lightShadow) inset,inset 0 1px 2px rgba(0,0,0,.08),0 0 0 2px rgba(30,111,183,.18)}.num{text-align:right;font-variant-numeric:tabular-nums}.muted{color:#6c7480}.small{font-size:10px}.mono{font-family:var(--mono)}
+.tag{display:inline-flex;align-items:center;height:18px;padding:0 7px;font:700 10px var(--font);border:1px solid;white-space:nowrap}.tag.blue{background:#d7e9f8;border-color:#8ab4d6;color:#0f4f86}.tag.green{background:#dcefd1;border-color:#9ac17a;color:#2e6417}.tag.solid-green{background:linear-gradient(180deg,#9fca68,#5e9b2d);border-color:#40751f;color:#fff;text-shadow:0 -1px #0006}.tag.amber{background:#f4e3a4;border-color:#c8a030;color:#6b4700}.tag.red{background:#f1c9c2;border-color:#c87870;color:#7a1e16}.tag.gray{background:#e9edf1;border-color:#aab3bd;color:#4a5662}.chip{height:22px;display:inline-flex;align-items:center;gap:5px;padding:0 8px;border:1px solid #aeb6c0;background:linear-gradient(180deg,#fff,#e6ebef);box-shadow:0 0 0 1px #edf1f4 inset,0 1px #fff inset,0 -1px #c6cdd5 inset;font:700 10.5px var(--font);white-space:nowrap}.chip.green{border-color:#98bd7a;background:#e7f2df;color:#315f1b}.chip.amber{border-color:#c9a340;background:#f5e7b7;color:#6b4700}.chip.blue{border-color:#8ab4d6;background:#d7e9f8;color:#0f4f86}.chip.red{border-color:#c87870;background:#f1c9c2;color:#7a1e16}.pulse{animation:softPulse 1.45s ease-in-out infinite}@keyframes softPulse{0%,100%{opacity:.72}50%{opacity:1}}
+
+/* TABS */
+.tabs{height:34px;flex:0 0 34px;display:flex;align-items:end;gap:2px;padding:0 8px;background:linear-gradient(180deg,#dfe4ea,#cfd6de);border-bottom:1px solid #9aa4ae;box-shadow:inset 0 1px #fff}.tab-btn{height:30px;padding:0 14px;border:0;background:transparent;color:#526070;font-weight:700;font-size:11.5px;position:relative;cursor:default}.tab-btn:hover{color:#1b2230;background:#ffffff35}.tab-btn.active{color:#1b2230;background:linear-gradient(180deg,#f9fbfd,#e8edf2)}.tab-btn.active::after{content:"";position:absolute;left:8px;right:8px;bottom:0;height:3px;background:var(--green);box-shadow:0 -1px rgba(255,255,255,.45) inset}.tab-badge{display:inline-grid;place-items:center;min-width:16px;height:15px;margin-left:4px;padding:0 4px;background:#5e9b2d;color:#fff;font:800 9px var(--font);border:1px solid #3f731f}.tab-panel{display:none;height:100%;min-height:0}.tab-panel.active{display:block;animation:tabIn .16s ease-out}@keyframes tabIn{from{opacity:.65;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+
+/* TAB 1 ROUTE */
+.route-grid{height:100%;display:grid;grid-template-columns:minmax(0,68fr) minmax(320px,32fr);grid-template-rows:minmax(260px,1fr) 44px 260px;gap:8px}.map-panel{grid-column:1;grid-row:1;position:relative;overflow:hidden}.map-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}.map-shade{position:absolute;inset:0;box-shadow:0 0 0 1px rgba(0,0,0,.16) inset;pointer-events:none}.map-marker{position:absolute;z-index:3;display:flex;align-items:center;gap:6px;transition:filter .16s,transform .16s}.map-marker .dot{width:15px;height:15px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.45),0 2px 4px rgba(0,0,0,.32)}.map-marker.origin .dot{background:transparent;border-color:#fff;width:12px;height:12px}.map-marker.stop1 .dot{background:var(--amber)}.map-marker.stop2 .dot{background:var(--blue)}.map-marker.stop3 .dot{width:16px;height:16px;background:var(--red);border-radius:50% 50% 50% 0;transform:rotate(-45deg)}.map-marker.stop3 .dot::after{content:"";position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;left:3px;top:3px}.map-marker.selected{z-index:5;filter:drop-shadow(0 0 8px rgba(94,155,45,.9));transform:scale(1.07)}.map-marker .mlabel{height:22px;display:inline-flex;align-items:center;padding:0 8px;border:1px solid rgba(0,0,0,.35);background:rgba(255,255,255,.92);box-shadow:0 1px 4px rgba(0,0,0,.25);font:700 10.5px var(--font);white-space:nowrap}.map-marker.stop1 .mlabel{background:#f4e3a4;color:#6b4700;border-color:#c8a030}.map-marker.stop2 .mlabel{background:#d7e9f8;color:#0f4f86;border-color:#8ab4d6}.map-marker.stop3 .mlabel{background:#dcefd1;color:#2e6417;border-color:#9ac17a}.origin{left:12.5%;top:88%}.stop1{left:19%;top:70%}.stop2{left:53%;top:39%}.stop3{left:84%;top:9%}.route-pill{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);z-index:4;height:28px;display:flex;align-items:center;padding:0 11px;background:#fff;border:1px solid #7f8790;box-shadow:0 2px 6px rgba(0,0,0,.28);font:800 12px var(--font);color:#2d3339}.controls-panel{grid-column:1;grid-row:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 8px;background:linear-gradient(180deg,#f6f8fa,#e1e7ed)}.legend{display:flex;align-items:center;gap:8px;color:#53606c;font-size:10.5px;white-space:nowrap}.ldot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:4px}.ldot.green{background:var(--green)}.ldot.blue{background:var(--blue)}.ldot.amber{background:var(--amber)}
+.orders-panel{grid-column:2;grid-row:1/3;display:flex;flex-direction:column;min-height:0}.orders-head{min-height:36px;padding:6px 8px;display:flex;align-items:center;justify-content:space-between;background:linear-gradient(180deg,#f4f6f9,#e5ebf0);border-bottom:1px solid #a5afb9}.orders-title{font-size:12px;font-weight:800}.count{height:17px;min-width:20px;display:inline-grid;place-items:center;background:#dcefd1;border:1px solid #9ac17a;color:#2e6417;font:800 10px var(--font);margin-left:5px}.orders-tools{display:flex;align-items:center;gap:5px}.tool-btn{width:22px;height:21px;display:grid;place-items:center;border:1px solid var(--lightBorder);background:linear-gradient(180deg,#fff,#dfe5eb);box-shadow:0 1px #fff inset;color:#4d5b68}.order-meta{padding:7px 8px;border-bottom:1px solid #d6dce2;background:#f8fafb}.metric-line{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}.orders-list{padding:7px;overflow:auto;min-height:0;display:flex;flex-direction:column;gap:6px}.orders-list::-webkit-scrollbar{width:6px}.orders-list::-webkit-scrollbar-thumb{background:#a4adb7}.order-card{border:1px solid #aab3bd;border-left:4px solid #aab3bd;background:#fff;box-shadow:0 1px 2px rgba(20,28,38,.07);cursor:default}.order-card:hover{background:#f8fbfd}.order-card.amber{border-left-color:var(--amber)}.order-card.red{border-left-color:var(--red)}.order-card.blue{border-left-color:var(--blue)}.order-card.green{border-left-color:var(--green)}.order-card.selected{box-shadow:0 0 0 1px rgba(94,155,45,.38),0 0 0 2px rgba(94,155,45,.12) inset}.oc-head{display:grid;grid-template-columns:1fr auto auto;gap:7px;align-items:center;padding:7px 8px}.op{font:800 11px var(--mono);color:#0f4f86}.client{font-weight:700;color:#26303c;margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.amount{font:800 11px var(--mono);color:#111827}.caret{font-weight:900;color:#6b7580}.oc-body{display:none;border-top:1px solid #d8dee5;padding:7px 8px;background:#f8fafb}.order-card.expanded .oc-body{display:block}.kv{display:grid;grid-template-columns:72px minmax(0,1fr);gap:5px;margin-bottom:5px;font-size:10.5px}.kv b{color:#6c7480;text-transform:uppercase;font-size:9px;letter-spacing:.45px}.oc-body .btn{width:100%;margin-top:5px}.more-link{height:28px;display:flex;align-items:center;justify-content:center;color:#496579;font-weight:700}.detail-panel{grid-column:1/3;grid-row:3;display:grid;grid-template-columns:38fr 32fr 30fr;gap:0;min-height:0;background:#fff}.detail-col{padding:9px 11px;border-right:1px solid #d5dce3;min-width:0}.detail-col:last-child{border-right:0}.detail-title{font-size:13px;font-weight:800;margin-bottom:2px}.product-line{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:3px 0;border-bottom:1px solid #eef1f4;font-size:11px}.product-line .dots{flex:1;border-bottom:1px dotted #b8c0c8;transform:translateY(-2px)}.total-line{margin-top:7px;padding-top:7px;border-top:1px solid #cdd4dc;font-weight:800}.progress{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:start;margin:10px 0 7px;position:relative}.progress::before{content:"";position:absolute;left:16%;right:16%;top:9px;height:2px;background:#c8d0d8}.pstep{position:relative;z-index:1;text-align:center;font-size:9px;color:#6c7480}.pstep .pdot{width:18px;height:18px;margin:0 auto 3px;border-radius:50%;display:grid;place-items:center;border:2px solid #aeb7c0;background:#fff}.pstep.active .pdot{background:var(--green);border-color:#3f731f;box-shadow:0 0 0 3px rgba(94,155,45,.14)}.data-row{display:flex;align-items:center;gap:6px;padding:2px 0;font-size:10.5px}.data-row b{width:70px;color:#6c7480}.action-stack{display:flex;flex-direction:column;gap:7px;height:100%;justify-content:center}.action-stack .btn{width:100%;height:26px}
+
+/* TAB 2 */
+.tab-scroll{height:100%;overflow:auto;padding:0}.metric-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}.kpi{position:relative;min-height:60px;background:#fff;border:1px solid var(--lightBorder);box-shadow:0 0 0 1px var(--lightLine) inset,0 1px #fff inset,0 -1px var(--lightShadow) inset;display:flex;align-items:center;gap:12px;padding:9px 12px 8px 16px}.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:#1e6fb7}.kpi.green::before{background:var(--green)}.kpi.gray::before{background:#78828c}.kpi.blue::before{background:var(--blue)}.kpi .value{margin-left:auto;font:900 18px var(--mono);color:#101724}.route-card{border:1px solid var(--lightBorder);border-left-width:5px;background:#fff;box-shadow:0 0 0 1px var(--lightLine) inset,0 1px #fff inset,0 -1px var(--lightShadow) inset;margin-bottom:8px}.route-card.gray{border-left-color:#78828c}.route-card.blue{border-left-color:var(--blue)}.route-card.green{border-left-color:var(--green)}.route-card-head{display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-bottom:1px solid #d4dbe2;background:linear-gradient(180deg,#fafbfc,#eef2f5)}.route-name{font-weight:900;font-size:13px}.route-body{padding:8px 10px}.route-details{display:flex;align-items:center;gap:12px;flex-wrap:wrap;color:#4c5866;margin-bottom:5px}.destinations{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0}.progressbar{height:13px;border:1px solid #8c95a0;background:#eef1f4;box-shadow:inset 0 1px 2px #0001;margin:6px 0;width:260px}.progressbar span{display:block;height:100%;background:linear-gradient(180deg,#9fca68,#5e9b2d);width:60%}.route-actions{display:flex;gap:6px;margin-top:8px}.confirm-ok{animation:confirmFlash .55s ease-out}@keyframes confirmFlash{0%{box-shadow:0 0 0 0 rgba(94,155,45,.7)}100%{box-shadow:0 0 0 10px rgba(94,155,45,0)}}
+
+/* TAB 3 */
+.filters{display:flex;align-items:center;gap:6px;padding:8px;margin-bottom:8px;background:#fff;border:1px solid var(--lightBorder);box-shadow:0 0 0 1px var(--lightLine) inset,0 1px #fff inset,0 -1px var(--lightShadow) inset}.tablewrap{overflow:auto;border:1px solid var(--lightBorder);box-shadow:0 0 0 1px var(--lightLine) inset,0 1px #fff inset,0 -1px var(--lightShadow) inset;background:#fff}.table{width:100%;border-collapse:collapse;font-size:11.5px;white-space:nowrap;background:#fff}.table th{padding:5px 8px;text-align:left;border-right:1px solid #c0c8d2;border-bottom:1px solid #828c97;background:linear-gradient(180deg,#f8fafb,#dde4ec);text-shadow:0 1px #fff;font-weight:800;position:sticky;top:0;z-index:1}.table td{padding:5px 8px;border-right:1px solid #e4e8ef;border-bottom:1px solid #e8ecf2;vertical-align:middle}.table tr:nth-child(even) td{background:#f8fafb}.table tbody tr:hover td{background:#edf5fa}.hist-detail{display:none}.hist-detail td{background:#f4f7fa!important;padding:7px 10px!important}.hist-detail.open{display:table-row}.hist-orders{display:flex;gap:6px;flex-wrap:wrap}.footer{flex:0 0 auto;height:21px;padding:0 10px;border-top:1px solid #a5afb9;background:linear-gradient(180deg,#dce0e4,#c8ccd2);box-shadow:inset 0 1px 0 rgba(255,255,255,.65);display:flex;align-items:center;color:#3d4450;font-size:10.5px}
+
+
+/* ═══════════════════════════════════════════════════════════
+   DESIGN SYSTEM ALIGNMENT — single source of truth
+   Tokens, primary=BLUE, flat semantic badges,
+   owner chips, notification cards.
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --ds-ink:#1b2230;
+  --ds-muted:#bbbec3;
+  --ds-blue:#1e6fb7;
+  --ds-blue-soft:#dbe7f3;
+  --ds-blue-bd:#6f9bc4;
+  --ds-blue-tx:#154a7f;
+  --ds-green:#5e9b2d;
+  --ds-green-soft:#d8ecd0;
+  --ds-green-bd:#6fa050;
+  --ds-green-tx:#244d15;
+  --ds-amber:#c98a17;
+  --ds-amber-soft:#f3e3a8;
+  --ds-amber-bd:#b9954f;
+  --ds-amber-tx:#6a4400;
+  --ds-red:#bb3725;
+  --ds-red-soft:#f1c8c0;
+  --ds-red-bd:#b45c52;
+  --ds-red-tx:#6f1a13;
+  --ds-purple:#6f43a4;
+  --ds-side:#0d1117;
+}
+
+/* ── Primary button = BLUE (was green) ── */
+.btn.primary,
+.pageheader .btn.primary{
+  border:1px solid #0d4376 !important;
+  background:linear-gradient(180deg,#5fa1d5 0%,#357fc2 38%,#1e6fb7 62%,#185da0 78%,#0d3e75 100%) !important;
+  color:#fff !important;
+  text-shadow:0 -1px rgba(0,0,0,.35) !important;
+  box-shadow:0 1px rgba(255,255,255,.28) inset,0 -1px rgba(0,0,0,.28) inset !important;
+}
+.btn.primary:hover,
+.pageheader .btn.primary:hover{
+  background:linear-gradient(180deg,#6dadde 0%,#3f8acb 38%,#2879c0 62%,#1d65aa 78%,#0e4480 100%) !important;
+}
+
+/* ── Default button (kept light-gray flat) ── */
+.btn{
+  border:1px solid #8c95a0 !important;
+  background:linear-gradient(180deg,#ffffff 0%,#f4f6f8 42%,#e8edf1 64%,#d8dee4 78%,#c8d0d8 100%);
+  color:#1c2028;
+}
+
+/* ── Ghost = transparent text-only ── */
+.btn.ghost,
+.pageheader .btn.ghost{
+  background:transparent !important;
+  border:1px solid transparent !important;
+  box-shadow:none !important;
+  color:#a0b0c0 !important;
+  text-shadow:none !important;
+}
+.pageheader .btn.ghost:hover{
+  background:rgba(255,255,255,.06) !important;
+  color:#c8d8e8 !important;
+}
+
+/* ── User pill avatar: blue (matches primary action color) ── */
+.av-mini{
+  background:linear-gradient(180deg,#5fa1d5 0%,#357fc2 38%,#1e6fb7 62%,#185da0 78%,#0d3e75 100%) !important;
+  border:1px solid #0d4376 !important;
+}
+
+/* ═════════ FLAT SEMANTIC BADGES ═════════ */
+.status-badge,
+.oc-chip,
+.ialert,
+.badge{
+  display:inline-flex;align-items:center;gap:4px;
+  height:19px;padding:0 7px;border-radius:0;
+  font:700 10px/19px var(--font);letter-spacing:.02em;
+  text-shadow:none !important;box-shadow:none !important;
+  white-space:nowrap;border:1px solid transparent;
+}
+.status-badge.blue,.badge.blue,.ialert.b,.oc-chip.blue{
+  background:var(--ds-blue-soft) !important;border-color:var(--ds-blue-bd) !important;color:var(--ds-blue-tx) !important;
+}
+.status-badge.green,.badge.green,.status-badge.green.solid{
+  background:var(--ds-green-soft) !important;border-color:var(--ds-green-bd) !important;color:var(--ds-green-tx) !important;
+}
+.status-badge.amber,.badge.amber,.ialert.a,.oc-chip.amber{
+  background:var(--ds-amber-soft) !important;border-color:var(--ds-amber-bd) !important;color:var(--ds-amber-tx) !important;
+}
+.status-badge.red,.badge.red,.ialert.r,.oc-chip.red,.status-badge.orange{
+  background:var(--ds-red-soft) !important;border-color:var(--ds-red-bd) !important;color:var(--ds-red-tx) !important;
+}
+.status-badge.neutral,.oc-chip,.badge{
+  background:#e8ecf0;border-color:#a5adb8;color:#4a525e;
+}
+.status-badge.blue,.badge.blue,.status-badge.green,.badge.green,
+.status-badge.amber,.badge.amber,.status-badge.red,.badge.red,
+.status-badge.orange,.ialert.a,.ialert.b,.ialert.r,
+.oc-chip.blue,.oc-chip.amber,.oc-chip.red{
+  /* applied above with !important; ensures override */
+}
+
+/* Badge inner dot harmonizes with text color */
+.badge .dot{background:currentColor !important;}
+
+/* ═════════ NOTIFICATION CARDS (per design system) ═════════ */
+.notif-card{
+  background:#fff;
+  border:1px solid #c8d0d8;
+  border-left-width:3px;
+  border-radius:0;
+  box-shadow:none;
+  padding:8px 11px;
+}
+.notif-card.blue{border-left-color:var(--ds-blue);}
+.notif-card.green{border-left-color:var(--ds-green);}
+.notif-card.amber{border-left-color:var(--ds-amber);}
+.notif-card.red{border-left-color:var(--ds-red);}
+.notif-ico{border-radius:50%;}
+.notif-ico.blue{background:var(--ds-blue-soft);border:1px solid var(--ds-blue-bd);color:var(--ds-blue-tx);}
+.notif-ico.green{background:var(--ds-green-soft);border:1px solid var(--ds-green-bd);color:var(--ds-green-tx);}
+.notif-ico.amber{background:var(--ds-amber-soft);border:1px solid var(--ds-amber-bd);color:var(--ds-amber-tx);}
+.notif-ico.red{background:var(--ds-red-soft);border:1px solid var(--ds-red-bd);color:var(--ds-red-tx);}
+
+/* ═════════ FIELDS (flat enterprise inputs) ═════════ */
+.field,.dp-display,.qinput,.pinput,.dash-date-display{
+  border-radius:0;
+}
+.field:focus,.dp-display:focus,.qinput:focus,.pinput:focus{
+  border-color:var(--ds-blue) !important;
+  box-shadow:
+    0 0 0 1px #d7dde4 inset,
+    0 1px #ffffff inset,
+    0 -1px #b4bcc6 inset,
+    inset 0 1px 2px rgba(0,0,0,.07),
+    0 0 0 2px rgba(30,111,183,.20) !important;
+}
+
+/* ═════════ DATA TABLE polish ═════════ */
+.op-link,a.op-link{color:var(--ds-blue);font-weight:800;}
+.op-link:hover{color:#0d4376;text-decoration:underline;}
+
+/* ═════════ Active nav stays GREEN (brand cue) ═════════ */
+/* Primary actions = blue; nav active = green is intentional. */
+
+/* Notification bell dot stays red (alert) */
+.dot-alert{background:linear-gradient(135deg,#df6f5f,var(--ds-red)) !important;}
+
+/* Active filter chip: align to blue selection model */
+.fchip.active{
+  background:var(--ds-blue-soft) !important;
+  border-color:var(--ds-blue-bd) !important;
+  color:var(--ds-blue-tx) !important;
+  box-shadow:none !important;
+}
+
+/* Client chip: keep informational blue per DS */
+.ccip{
+  background:var(--ds-blue-soft) !important;
+  border-color:var(--ds-blue-bd) !important;
+  color:var(--ds-blue-tx) !important;
+  box-shadow:none !important;
+}
+.ccip .cx{color:#3a6da3 !important;}
+
+/* Toggle ON = blue */
+.toggle.on{
+  background:linear-gradient(180deg,#5fa1d5,#1e6fb7) !important;
+  border-color:#0d4376 !important;
+}
+
+/* Total row neutral, not green tint */
+.titem.ttotal{
+  background:linear-gradient(180deg,#e8edf1 0%,#d8e1e8 52%,#c7d3dd 100%) !important;
+  border-left:1px solid #9aaab8 !important;
+}
+.titem.ttotal .tval{color:var(--ds-ink) !important;}
+
+
+/* Real Google Maps embed (grayscale) replacing static route image */
+.map-panel{position:relative;overflow:hidden;}
+iframe.map-img{
+  position:absolute;inset:0;width:100%;height:100%;border:0;display:block;
+  filter:grayscale(1) contrast(1.05);
+  -webkit-filter:grayscale(1) contrast(1.05);
+  pointer-events:auto;
+}
+/* Keep route info pill but hide static marker overlays which were tied to the old PNG coordinates */
+.map-panel .map-marker{display:none;}
+.map-panel .map-shade{pointer-events:none;}
+
+
+/* Order-card location pin (red, flat, project style) */
+.order-pin{display:inline-flex;align-items:center;justify-content:center;width:13px;height:13px;margin-right:5px;vertical-align:-2px;flex:0 0 13px;}
+.order-pin svg{display:block;filter:drop-shadow(0 1px 0 rgba(0,0,0,.18));}
+.oc-head>div:first-child{display:inline-flex;align-items:center;flex-wrap:wrap;gap:1px;}
+.oc-head>div:first-child .client{flex-basis:100%;}
+
+/* ═════════════════════════ #tab-cargues redesign ═════════════════════════ */
+.cg-wrap{
+  display:flex;flex-direction:column;gap:10px;
+  padding:10px 12px 12px;height:100%;box-sizing:border-box;
+}
+
+/* KPI cards strip */
+.cg-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}
+.cg-kpi{
+  position:relative;display:grid;grid-template-columns:28px 1fr auto;align-items:center;gap:10px;
+  min-height:52px;padding:8px 12px 8px 16px;
+  background:linear-gradient(180deg,#ffffff 0%,#f5f7f9 100%);
+  border:1px solid #8c95a0;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #fff inset,0 -1px #b4bcc6 inset,0 1px 3px rgba(20,28,38,.11);
+  overflow:hidden;min-width:0;
+}
+.cg-kpi-rail{position:absolute;left:0;top:0;bottom:0;width:4px;background:#8c95a0;}
+.cg-kpi--blue .cg-kpi-rail{background:var(--ds-blue);}
+.cg-kpi--green .cg-kpi-rail{background:var(--ds-green);}
+.cg-kpi--amber .cg-kpi-rail{background:var(--ds-amber);}
+.cg-kpi-icon{
+  width:26px;height:26px;display:grid;place-items:center;border-radius:50%;
+  background:#eef2f6;border:1px solid #a8b0ba;color:#46515e;flex:0 0 26px;
+}
+.cg-kpi--blue .cg-kpi-icon{background:var(--ds-blue-soft);border-color:var(--ds-blue-bd);color:var(--ds-blue-tx);}
+.cg-kpi--green .cg-kpi-icon{background:var(--ds-green-soft);border-color:var(--ds-green-bd);color:var(--ds-green-tx);}
+.cg-kpi--amber .cg-kpi-icon{background:var(--ds-amber-soft);border-color:var(--ds-amber-bd);color:var(--ds-amber-tx);}
+.cg-kpi-body{min-width:0;}
+.cg-kpi-label{
+  font:800 11.5px var(--font);color:#141b25;letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  display:flex;align-items:center;gap:5px;
+}
+.cg-kpi-sub{font:600 10px var(--font);color:#6c7480;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.cg-kpi-value{font:800 19px/1 var(--font);color:#0f1720;font-variant-numeric:tabular-nums;letter-spacing:-.2px;}
+.cg-live-dot{
+  display:inline-block;width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#90e070,#4c9830);
+  box-shadow:0 0 0 1px #1a3810,0 0 6px rgba(90,180,60,.8);
+  animation:cgLive 1.3s ease-in-out infinite;
+}
+@keyframes cgLive{0%,100%{opacity:.65;transform:scale(.85);}50%{opacity:1;transform:scale(1.15);}}
+
+/* Toolbar */
+.cg-toolbar{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 8px;flex:0 0 auto;
+  background:linear-gradient(180deg,#ffffff 0%,#f4f7f9 58%,#e8edf2 100%);
+  border:1px solid #8c95a0;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #fff inset,0 -1px #b4bcc6 inset;
+}
+.cg-toolbar-spacer{flex:1;min-width:8px;}
+.cg-seg{
+  display:inline-flex;height:22px;
+  border:1px solid #8c95a0;background:linear-gradient(180deg,#ffffff,#e8edf1);
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #fff inset,0 -1px #b4bcc6 inset;
+}
+.cg-seg-btn{
+  height:20px;padding:0 10px;border:0;background:transparent;
+  color:#3d4450;font:700 10.5px var(--font);cursor:default;letter-spacing:.02em;
+  border-right:1px solid #c4ccd5;
+}
+.cg-seg-btn:last-child{border-right:0;}
+.cg-seg-btn:hover{background:rgba(0,0,0,.04);}
+.cg-seg-btn--on,.cg-seg-btn--on:hover{
+  background:linear-gradient(180deg,#5fa1d5,#1e6fb7);
+  color:#fff;text-shadow:0 -1px rgba(0,0,0,.3);
+}
+.cg-search{position:relative;flex:1 1 240px;min-width:160px;max-width:320px;}
+.cg-search svg{position:absolute;left:7px;top:50%;transform:translateY(-50%);color:#8a96a4;pointer-events:none;}
+.cg-search .field{padding-left:24px;height:22px;}
+.cg-select{width:120px;height:22px;}
+
+/* Kanban board */
+.cg-board{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+  flex:1;min-height:380px;
+}
+.cg-col{
+  display:flex;flex-direction:column;min-width:0;min-height:0;
+  background:#eef2f6;
+  border:1px solid #b8c0ca;
+  box-shadow:0 1px #ffffff inset;
+}
+.cg-col--confirmed{background:#eaf1f8;border-color:#9fb6cd;}
+.cg-col--active{background:#ecf4e5;border-color:#9fb988;}
+.cg-col-head{
+  display:flex;align-items:center;gap:7px;
+  height:32px;padding:0 10px;flex:0 0 32px;
+  background:linear-gradient(180deg,#f4f7fa 0%,#e1e8ee 100%);
+  border-bottom:1px solid #b8c0ca;
+}
+.cg-col--confirmed .cg-col-head{
+  background:linear-gradient(180deg,#dbe7f3 0%,#b9cee0 100%);border-bottom-color:#7ea1c2;
+}
+.cg-col--active .cg-col-head{
+  background:linear-gradient(180deg,#dceccf 0%,#bcd6a8 100%);border-bottom-color:#7fa466;
+}
+.cg-col-dot{
+  width:8px;height:8px;border-radius:50%;background:#9aa4af;
+  flex:0 0 8px;box-shadow:0 0 0 1px rgba(0,0,0,.18) inset;
+}
+.cg-col--confirmed .cg-col-dot{background:var(--ds-blue);box-shadow:0 0 0 1px #0d4376 inset;}
+.cg-col--active .cg-col-dot{background:var(--ds-green);box-shadow:0 0 0 1px #2f5f18 inset;}
+.cg-col-dot--pulse{animation:cgLive 1.3s ease-in-out infinite;box-shadow:0 0 0 1px #2f5f18 inset,0 0 7px rgba(94,155,45,.7);}
+.cg-col-title{
+  flex:1;font:800 10.5px var(--font);color:#1b2230;
+  text-transform:uppercase;letter-spacing:.08em;
+}
+.cg-col-count{
+  font:800 10.5px var(--mono);color:#3d4450;
+  background:#fff;border:1px solid #b8c0cc;padding:1px 7px;
+  font-variant-numeric:tabular-nums;
+}
+.cg-col--confirmed .cg-col-count{border-color:#7ea1c2;color:var(--ds-blue-tx);}
+.cg-col--active .cg-col-count{border-color:#7fa466;color:var(--ds-green-tx);}
+.cg-col-body{
+  padding:8px;display:flex;flex-direction:column;gap:8px;
+  overflow:auto;flex:1;min-height:0;
+}
+.cg-col-body::-webkit-scrollbar{width:5px;}
+.cg-col-body::-webkit-scrollbar-thumb{background:#b0b8c2;}
+.cg-col-body::-webkit-scrollbar-track{background:transparent;}
+
+/* Route card */
+.cg-card{
+  background:#fff;
+  border:1px solid #b8c0ca;
+  box-shadow:0 0 0 1px #e5eaf0 inset,0 1px #fff inset,0 1px 3px rgba(20,28,38,.08);
+  padding:9px 10px 8px;display:flex;flex-direction:column;gap:7px;min-width:0;
+}
+.cg-card--active{
+  border-color:#7fa466;
+  box-shadow:0 0 0 1px #e5eaf0 inset,0 1px #fff inset,0 0 0 1px rgba(94,155,45,.18),0 1px 4px rgba(20,28,38,.10);
+}
+.cg-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;}
+.cg-card-title{min-width:0;flex:1;}
+.cg-route-id{
+  display:inline-block;font:800 9px/1 var(--mono);
+  color:var(--ds-blue-tx);background:var(--ds-blue-soft);
+  border:1px solid var(--ds-blue-bd);padding:2px 5px;
+  letter-spacing:.08em;text-transform:uppercase;
+}
+.cg-route-name{
+  margin:4px 0 0;font:800 12.5px/1.2 var(--font);
+  color:#141b25;letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cg-card-meta{display:flex;flex-direction:column;gap:3px;}
+.cg-meta-row{display:flex;align-items:center;gap:8px;font-size:10.5px;color:#3d4450;min-width:0;}
+.cg-meta-label{
+  flex:0 0 62px;font:700 9px var(--font);
+  text-transform:uppercase;color:#7b8794;letter-spacing:.08em;
+}
+.cg-meta-val{
+  flex:1;min-width:0;color:#1b2230;font-weight:600;
+  display:flex;align-items:center;gap:5px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.cg-meta-val svg{flex:0 0 auto;color:#46515e;}
+.cg-meta-val code{
+  font:700 10px var(--mono);background:#eef2f6;
+  border:1px solid #cdd5dd;padding:0 4px;color:#46515e;
+}
+.cg-meta-val--empty{color:#8a96a4;font-style:italic;font-weight:600;}
+
+.cg-card-stats{
+  display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+  background:#cdd5dd;border:1px solid #cdd5dd;
+}
+.cg-card-stats>div{
+  background:#f7f9fb;padding:5px 7px;
+  display:flex;flex-direction:column;gap:1px;min-width:0;
+}
+.cg-card-stats span{
+  font:700 8.5px var(--font);text-transform:uppercase;
+  letter-spacing:.06em;color:#7b8794;white-space:nowrap;
+}
+.cg-card-stats b{
+  font:800 11.5px/1.1 var(--font);color:#141b25;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+.cg-card-chips{display:flex;flex-wrap:wrap;gap:3px;}
+.cg-dest-chip{
+  display:inline-flex;align-items:center;gap:4px;
+  height:18px;padding:0 6px;font:700 9.5px var(--font);
+  background:#eef2f6;border:1px solid #c8d0d8;color:#46515e;
+  letter-spacing:.01em;
+}
+.cg-dest-chip svg{flex:0 0 8px;}
+
+.cg-progress-block{display:flex;flex-direction:column;gap:3px;}
+.cg-progress-label{
+  display:flex;justify-content:space-between;align-items:baseline;
+  font:600 9.5px var(--font);color:#3d4450;
+}
+.cg-progress-label span{text-transform:uppercase;letter-spacing:.06em;color:#7b8794;font:700 8.5px var(--font);}
+.cg-progress-label b{font:800 10.5px var(--font);color:var(--ds-green-tx);font-variant-numeric:tabular-nums;}
+.cg-progress{
+  position:relative;height:6px;
+  background:#e3eadc;border:1px solid #a8c590;overflow:hidden;
+}
+.cg-progress-fill{
+  position:absolute;left:0;top:0;bottom:0;
+  background:linear-gradient(180deg,#8bbb55,#5e9b2d);
+  box-shadow:0 -1px rgba(0,0,0,.18) inset,0 1px rgba(255,255,255,.25) inset;
+}
+
+.cg-card-actions{
+  display:flex;align-items:center;gap:5px;
+  padding-top:7px;margin-top:1px;
+  border-top:1px solid #e6ebf0;
+}
+.cg-card-actions .btn{
+  flex:1;justify-content:center;height:22px;padding:0 6px;
+  font-size:10.5px;min-width:0;
+}
+.cg-card-actions .btn.primary{flex:1.4;}
+/* Ghost button must be visible on light card background */
+.cg-card-actions .btn.ghost{
+  color:#3d4450 !important;
+  border:1px solid #c8d0d8 !important;
+  background:transparent !important;
+  text-shadow:none !important;
+}
+.cg-card-actions .btn.ghost:hover{
+  background:#eef2f6 !important;border-color:#a5adb8 !important;
+}
+
+.cg-card-actions .confirm-route.confirm-ok{
+  background:linear-gradient(180deg,#a7d06f,#5e9b2d) !important;
+  border-color:#274d14 !important;
+  color:#fff !important;
+}
+
+@media(max-width:1280px){
+  .cg-kpis{grid-template-columns:repeat(2,1fr);}
+}
+@media(max-width:980px){
+  .cg-board{grid-template-columns:1fr;}
+  .cg-toolbar{flex-wrap:wrap;}
+  .cg-search{flex:1 1 100%;max-width:none;}
+}
+
+
+/* ═══════════════════════════════════════════════════════════
+   SHELL REFINEMENT — neutral dark, matte noise, premium feel
+   Affects only .side and .pageheader (the application shell).
+   Layout/spacing untouched.
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --shell-bg-1:#15171c;        /* top */
+  --shell-bg-2:#0f1115;        /* middle */
+  --shell-bg-3:#10131a;        /* bottom */
+  --shell-bg-header:#15171c;   /* header gradient top */
+  --shell-bg-header-2:#15171c; /* header gradient mid */
+  --shell-bg-header-3:#15171c; /* header gradient bot */
+  --shell-stroke:#000;
+  --shell-line:#262a31;
+  --shell-line-soft:#1c1f25;
+  --shell-text-hi:#e6e9ef;
+  --shell-text:#b6bcc6;
+  --shell-text-mut:#7e8693;
+  --shell-text-dim:#5a626d;
+  --shell-noise-url:url("assets/shell-noise.png");
+}
+
+/* ── Sidebar: neutral dark base + matte noise overlay ── */
+.side{
+  background:
+    linear-gradient(180deg,var(--shell-bg-1) 0%,var(--shell-bg-2) 48%,var(--shell-bg-3) 100%) !important;
+  border-right:1px solid #000 !important;
+  box-shadow:
+    inset -1px 0 0 #2a2e36,
+    inset -2px 0 0 #0008,
+    1px 0 0 rgba(255,255,255,.03) !important;
+  position:relative;
+}
+.side::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:var(--shell-noise-url);
+  background-size:256px 256px;
+  background-repeat:repeat;
+  opacity:.55;
+  mix-blend-mode:overlay;
+}
+.side::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(circle at 20% -10%,rgba(255,255,255,.035),transparent 38%),
+    radial-gradient(circle at 110% 110%,rgba(0,0,0,.45),transparent 45%);
+}
+.side > *{position:relative;z-index:1;}
+
+/* Workspace pill (top-left brand block) */
+.ws{
+  background:linear-gradient(180deg,#1d2129 0%,#14171d 52%,#0c0f14 100%) !important;
+  border:1px solid #000 !important;
+  box-shadow:
+    0 0 0 1px #2a2f37 inset,
+    0 1px rgba(255,255,255,.06) inset,
+    0 -1px rgba(0,0,0,.7) inset,
+    0 2px 7px rgba(0,0,0,.35) !important;
+}
+.ws-n{color:var(--shell-text-hi) !important;}
+.ws-e{color:var(--shell-text-mut) !important;letter-spacing:.55px;}
+.ws-chev{color:#3f4651 !important;}
+
+/* Sidebar search */
+.side-search{
+  background:#06080b !important;
+  border:1px solid #000 !important;
+  color:#5e6671 !important;
+  box-shadow:
+    0 0 0 1px #1f242b inset,
+    inset 0 1px 3px rgba(0,0,0,.7),
+    inset 0 -1px 0 rgba(255,255,255,.04) !important;
+}
+.side-search .kbd,.kbd{
+  background:rgba(255,255,255,.05) !important;
+  border:1px solid rgba(255,255,255,.07) !important;
+  color:#5d6470 !important;
+}
+
+/* Section headers */
+.ss span,.side .ss span{
+  color:#5a626d !important;
+  font-weight:800 !important;letter-spacing:1.7px !important;
+}
+.ss{border-bottom-color:#1c2026 !important;}
+
+/* Nav rows */
+.nav,a.nav{
+  color:var(--shell-text) !important;
+  transition:background .12s,color .12s,border-color .12s;
+}
+.nav svg,a.nav svg{color:#525a66 !important;}
+.nav:hover,a.nav:hover{
+  background:rgba(255,255,255,.05) !important;
+  color:var(--shell-text-hi) !important;
+}
+.nav:hover svg,a.nav:hover svg{color:#8a93a0 !important;}
+
+/* Active nav — green retained but in a darker shell */
+.nav.active,a.nav.active{
+  background:linear-gradient(90deg,rgba(94,155,45,.22) 0%,rgba(94,155,45,.10) 60%,rgba(94,155,45,.02) 100%) !important;
+  color:#f1f4f8 !important;
+  border-left-color:#5e9b2d !important;
+  box-shadow:inset 1px 0 0 rgba(159,202,104,.42) !important;
+}
+.nav.active svg,a.nav.active svg{color:#9fca68 !important;}
+
+/* Count + pills */
+.cnt{color:#5a626d !important;}
+.pill{
+  background:linear-gradient(180deg,rgba(107,172,217,.22),rgba(30,111,183,.13)) !important;
+  border:1px solid rgba(30,111,183,.32) !important;
+  color:#a3cfee !important;
+  box-shadow:0 1px rgba(255,255,255,.05) inset !important;
+}
+.beta-tag{
+  background:linear-gradient(rgba(111,67,164,.28),rgba(111,67,164,.10)) !important;
+  border:1px solid rgba(111,67,164,.45) !important;
+  color:#c3a2e6 !important;
+}
+
+/* Zonas Activas pins */
+.pin{color:var(--shell-text) !important;}
+.pin:hover{background:rgba(255,255,255,.05) !important;color:var(--shell-text-hi) !important;}
+.pmeta{color:#5a626d !important;}
+.side-sep{background:linear-gradient(90deg,transparent,#1f232a 20%,#1f232a 80%,transparent) !important;}
+
+/* Footer info card */
+.side-foot{
+  border-top:1px solid #000 !important;
+  box-shadow:
+    0 0 0 1px #20242b inset,
+    0 1px rgba(255,255,255,.06) inset,
+    0 -1px rgba(0,0,0,.75) inset !important;
+}
+.info-card{
+  background:linear-gradient(180deg,#10131a,#0a0c10) !important;
+}
+.info-mark{
+  background:linear-gradient(#1c2a1c,#0f1c0f) !important;
+  border:1px solid #1f3a1c !important;
+  color:#74c84e !important;
+}
+.info-title{color:var(--shell-text-hi) !important;}
+.info-sub{color:var(--shell-text-mut) !important;}
+.info-stat{
+  background:linear-gradient(180deg,#10141b,#0b0e14) !important;
+  border:1px solid #14181f !important;
+  box-shadow:0 1px rgba(255,255,255,.04) inset !important;
+}
+.info-stat small{color:#626a76 !important;}
+.info-stat b{color:#d5dbe4 !important;}
+.info-note{color:var(--shell-text-mut) !important;}
+
+/* ══════════ HEADER ══════════ */
+.pageheader{
+  background:
+    linear-gradient(180deg,var(--shell-bg-header) 0%,var(--shell-bg-header-2) 52%,var(--shell-bg-header-3) 100%) !important;
+  border-bottom:1px solid #000 !important;
+  box-shadow:
+    0 0 0 1px #262a31 inset,
+    0 1px rgba(255,255,255,.06) inset,
+    0 -1px rgba(0,0,0,.78) inset,
+    0 2px 7px rgba(0,0,0,.32) !important;
+  position:relative;
+  overflow:hidden;
+}
+.pageheader::before{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background-image:var(--shell-noise-url);
+  background-size:256px 256px;background-repeat:repeat;
+  opacity:.50;mix-blend-mode:overlay;
+}
+.pageheader::after{
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 100% 0%,rgba(255,255,255,.04),transparent 32%);
+}
+.pageheader > *{position:relative;z-index:1;}
+
+/* Breadcrumbs */
+.page-crumbs{color:var(--shell-text) !important;}
+.page-crumbs .okmark{color:#86c860 !important;}
+.page-crumbs .sep{color:#3d434c !important;}
+.page-crumbs .crumb{color:#9099a6 !important;}
+.page-crumbs .crumb:hover{color:#c4ccd8 !important;}
+.page-crumbs .here{
+  color:#f3f5f9 !important;
+  font-weight:700;
+  text-shadow:0 -1px #000 !important;
+}
+
+/* Header button family — darker matte */
+.pageheader .btn{
+  background:linear-gradient(180deg,#23272f 0%,#181c23 52%,#0e1116 100%) !important;
+  border:1px solid #000 !important;
+  border-top-color:#ffffff1a !important;
+  box-shadow:
+    0 0 0 1px #2a2f37 inset,
+    0 1px rgba(255,255,255,.08) inset,
+    0 -1px rgba(0,0,0,.65) inset !important;
+  color:#dfe5ee !important;
+  text-shadow:0 -1px rgba(0,0,0,.55) !important;
+}
+.pageheader .btn:hover{
+  background:linear-gradient(180deg,#2a2f37 0%,#1c2027 52%,#10131a 100%) !important;
+}
+.pageheader .btn.ghost{
+  background:transparent !important;
+  border:1px solid rgba(255,255,255,.13) !important;
+  box-shadow:none !important;
+  color:#aab1bd !important;
+}
+.pageheader .btn.ghost:hover{
+  background:rgba(255,255,255,.05) !important;
+  color:#d8dfe9 !important;
+  border-color:rgba(255,255,255,.18) !important;
+}
+/* Primary stays the design-system BLUE (set elsewhere with !important) */
+
+.hdr-sep{background:rgba(255,255,255,.10) !important;}
+
+/* User pill */
+.pageheader .userpill{
+  background:linear-gradient(180deg,#1c2027 0%,#13161c 60%,#0c0f14 100%) !important;
+  border:1px solid #000 !important;
+  border-top-color:#ffffff14 !important;
+  box-shadow:
+    0 0 0 1px #262a31 inset,
+    0 1px rgba(255,255,255,.06) inset,
+    0 -1px rgba(0,0,0,.65) inset !important;
+}
+.pageheader .userpill:hover{
+  background:linear-gradient(180deg,#22262e 0%,#181c23 60%,#0f131a 100%) !important;
+}
+.userpill .name{color:#f0f3f8 !important;}
+.userpill .role{color:#8a93a0 !important;}
+
+/* Notification dot on bell remains red (alert) */
+.dot-alert{box-shadow:0 0 5px rgba(192,48,32,.85);}
+
+
+/* Single-divider override between sidebar and header */
+.side{
+  border-right:1px solid #000 !important;
+  box-shadow:none !important;
+}
+.pageheader{
+  box-shadow:0 1px rgba(255,255,255,.05) inset, 0 2px 6px rgba(0,0,0,.32) !important;
+  border-bottom:1px solid #000 !important;
+}
+.ws{
+  /* keep the brand pill but smooth its top so it doesn't read brighter than the header */
+  background:linear-gradient(180deg,#1a1d24 0%,#14171d 60%,#0f1217 100%) !important;
+}
+
+/* ═════════ Tab-Mapa: HTML markers overlay ═════════ */
+.map-panel{position:relative;overflow:hidden;}
+.map-panel .map-marker.legacy{display:none !important;}
+.map-overlay{
+  position:absolute;inset:0;pointer-events:none;z-index:5;
+}
+.map-overlay .marker{
+  position:absolute;display:inline-flex;align-items:center;gap:6px;
+  padding:4px 8px 4px 6px;
+  font:700 10.5px var(--font);letter-spacing:.01em;
+  border:1px solid #1c2128;
+  background:#fff;color:#1b2230;
+  box-shadow:0 2px 6px rgba(0,0,0,.28),0 0 0 1px rgba(255,255,255,.5) inset;
+  border-radius:14px;white-space:nowrap;
+  pointer-events:auto;
+}
+.map-overlay .marker .dot{
+  width:10px;height:10px;border-radius:50%;flex:0 0 10px;
+  background:#fff;border:1px solid #1c2128;
+  box-shadow:0 0 0 2px rgba(255,255,255,.55);
+}
+.map-overlay .marker.origen{background:#fff;color:#1b2230;}
+.map-overlay .marker.origen .dot{background:#fff;border-color:#1c2128;}
+.map-overlay .marker.stop1{background:#f3d98a;border-color:#7a5006;color:#5c3a00;}
+.map-overlay .marker.stop1 .dot{
+  background:#c98a17;border-color:#5c3a00;
+  animation:pulseAmber 1.4s ease-in-out infinite;
+}
+@keyframes pulseAmber{
+  0%,100%{box-shadow:0 0 0 0 rgba(201,138,23,.55);}
+  60%{box-shadow:0 0 0 7px rgba(201,138,23,0);}
+}
+.map-overlay .marker.stop2{background:#1e6fb7;border-color:#0d4376;color:#fff;text-shadow:0 -1px rgba(0,0,0,.3);}
+.map-overlay .marker.stop2 .dot{background:#fff;border-color:#0d4376;}
+.map-overlay .marker.stop3{background:#5e9b2d;border-color:#274d14;color:#fff;text-shadow:0 -1px rgba(0,0,0,.3);}
+.map-overlay .marker.stop3 .dot{
+  width:0;height:0;border:0;background:transparent;
+  position:relative;
+}
+.map-overlay .marker.stop3 .dot::before{
+  content:"🏁";position:absolute;left:-3px;top:-9px;font-size:13px;line-height:1;
+}
+.map-overlay .route-pill-new{
+  position:absolute;
+  padding:5px 10px;
+  background:#fff;color:#1b2230;
+  border:1px solid #1c2128;border-radius:14px;
+  font:700 10.5px var(--font);
+  box-shadow:0 2px 8px rgba(0,0,0,.30),0 0 0 1px rgba(255,255,255,.55) inset;
+  white-space:nowrap;pointer-events:auto;
+}
+
+/* Sin urgencia separator inside orders list */
+.orders-divider{
+  display:flex;align-items:center;gap:8px;
+  margin:7px 4px 5px;
+  color:#7b8794;
+  font:700 9.5px var(--font);
+  text-transform:uppercase;letter-spacing:.12em;
+}
+.orders-divider::before,
+.orders-divider::after{
+  content:"";flex:1;height:1px;background:#cdd5dd;
+}
+.orders-divider span{flex:0 0 auto;}
+
+/* Amber warning variant for assigning vehicle (Ruta #14) */
+.btn.cg-warn{
+  background:linear-gradient(180deg,#f4d27c 0%,#e2b04a 40%,#c98a17 62%,#a87108 78%,#7e530a 100%) !important;
+  border:1px solid #5a3b04 !important;
+  color:#3d2400 !important;
+  text-shadow:0 1px rgba(255,255,255,.30) !important;
+  box-shadow:0 1px rgba(255,255,255,.35) inset,0 -1px rgba(0,0,0,.18) inset !important;
+}
+.btn.cg-warn:hover{
+  background:linear-gradient(180deg,#f6d98c 0%,#e6b859 40%,#d7951b 62%,#b97a0c 78%,#8a5b0a 100%) !important;
+}
+
+/* Neutralize destination chip pin color across all route cards */
+.cg-dest-chip svg path{fill:#8a96a4 !important;stroke:#5a626d !important;}
+.cg-dest-chip svg circle{fill:#fff !important;}
+
+/* ═══════════════════════════════════════════════════════════
+   SHELL — Green as primary (sidebar + header only)
+   Slightly lightened dark tones for better readability.
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  --shell-bg-1:#191c22;
+  --shell-bg-2:#13161c;
+  --shell-bg-3:#15191f;
+  --shell-bg-header:#191c22;
+  --shell-bg-header-2:#191c22;
+  --shell-bg-header-3:#191c22;
+}
+
+/* Subtle green wash on the shell surfaces */
+.side{
+  background:
+    radial-gradient(circle at 18% -10%,rgba(94,155,45,.10),transparent 32%),
+    linear-gradient(180deg,var(--shell-bg-1) 0%,var(--shell-bg-2) 48%,var(--shell-bg-3) 100%) !important;
+}
+.pageheader{
+  background:
+    radial-gradient(circle at 0% 0%,rgba(94,155,45,.08),transparent 30%),
+    var(--shell-bg-header) !important;
+}
+
+/* Header primary button = GREEN (overrides the blue DS shell pass) */
+.pageheader .btn.primary,
+.pageheader .btn.primary:hover{
+  border:1px solid #274d14 !important;
+  background:linear-gradient(180deg,#a7d06f 0%,#8bbb55 38%,#6fa83b 62%,#568f2b 78%,#2f5f18 100%) !important;
+  color:#fff !important;
+  text-shadow:0 -1px rgba(0,0,0,.4) !important;
+  box-shadow:0 1px rgba(255,255,255,.28) inset,0 -1px rgba(0,0,0,.28) inset !important;
+}
+
+/* User pill avatar = GREEN */
+.pageheader .userpill .av-mini,
+.av-mini{
+  background:linear-gradient(180deg,#a7d06f 0%,#8bbb55 38%,#6fa83b 62%,#568f2b 78%,#2f5f18 100%) !important;
+  border:1px solid #274d14 !important;
+  color:#fff !important;
+}
+
+/* Breadcrumb ✓ — brighter, greener */
+.page-crumbs .okmark{color:#9fd06b !important;}
+
+/* Active nav green stays + brighten its icon */
+.nav.active svg,a.nav.active svg{color:#a8d878 !important;}
+
+/* Sidebar footer status mark + dot */
+.info-mark{
+  background:linear-gradient(#1d3018,#11210e) !important;
+  border:1px solid #25471f !important;
+  color:#9fd06b !important;
+}
+.info-dot{background:radial-gradient(circle at 40% 35%,#bdef9a,#6dbb37) !important;}
+
+/* Top brand pill: very subtle green inner ring so the shell feels rooted in green */
+.ws{
+  box-shadow:
+    0 0 0 1px #2a2f37 inset,
+    0 1px rgba(255,255,255,.07) inset,
+    0 -1px rgba(0,0,0,.7) inset,
+    0 0 0 2px rgba(94,155,45,.10),
+    0 2px 8px rgba(0,0,0,.34) !important;
+}
+
+/* Side-search caret kbd accent */
+.side-search .kbd,.kbd{color:#7a8a78 !important;}
+
+/* Pill (e.g. "14 nuevo") stays green-leaning */
+.pill{
+  background:linear-gradient(180deg,rgba(159,202,104,.22),rgba(94,155,45,.13)) !important;
+  border:1px solid rgba(94,155,45,.36) !important;
+  color:#a8d878 !important;
+}
+
+
+
+/* ═══════════════════════════════════════════════════════════
+   COLOR REBALANCE — selective neutralization (premium feel)
+   Keep color where it carries meaning (critical, alert, primary,
+   live). Mute repeated decorative chrome (counts, secondary
+   chips, "Procesado/Entregado" successes, filter buttons,
+   non-actionable references).
+   ═══════════════════════════════════════════════════════════ */
+:root{
+  /* Soft tints: hold a whisper of original hue */
+  --soft-blue-bg:#eaf0f5;    --soft-blue-bd:#b1bfcd;  --soft-blue-tx:#37496b;
+  --soft-green-bg:#e9eee5;   --soft-green-bd:#a8b59a; --soft-green-tx:#3b4d2f;
+  --soft-amber-bg:#f3ecd6;   --soft-amber-bd:#b9a974; --soft-amber-tx:#5d4710;
+  --soft-neutral-bg:#eef1f4; --soft-neutral-bd:#aeb6c0; --soft-neutral-tx:#46515e;
+}
+
+/* Bottom chips row (Camión 01/02, Furgón) — availability info is decorative;
+   keep amber for "En ruta" status (real signal). */
+.controls-panel .chip.green{
+  background:var(--soft-green-bg) !important;
+  border-color:var(--soft-green-bd) !important;
+  color:var(--soft-green-tx) !important;
+}
+/* tab badge "3" — neutral count chip */
+.tab-btn .tab-badge{
+  background:var(--soft-neutral-bg) !important;
+  border-color:var(--soft-neutral-bd) !important;
+  color:var(--soft-neutral-tx) !important;
+}
+/* Cargues KPI tiles — mute blue + green icons; keep amber + neutral as-is */
+.cg-kpi--blue .cg-kpi-icon{
+  background:var(--soft-blue-bg) !important;
+  border-color:var(--soft-blue-bd) !important;
+  color:var(--soft-blue-tx) !important;
+}
+.cg-kpi--green .cg-kpi-icon{
+  background:var(--soft-green-bg) !important;
+  border-color:var(--soft-green-bd) !important;
+  color:var(--soft-green-tx) !important;
+}
+/* Route card status badges — flatten "Confirmada" blue & "Procesado/En ruta"
+   green to the soft set. Keep the green pulse + the .cg-warn amber. */
+.cg-card .status-badge.blue{
+  background:var(--soft-blue-bg) !important;
+  border-color:var(--soft-blue-bd) !important;
+  color:var(--soft-blue-tx) !important;
+}
+.cg-card .status-badge.green{
+  background:var(--soft-green-bg) !important;
+  border-color:var(--soft-green-bd) !important;
+  color:var(--soft-green-tx) !important;
+}
+/* RUTA #N pill on each card — informational ID, neutralize */
+.cg-route-id{
+  background:var(--soft-neutral-bg) !important;
+  border-color:var(--soft-neutral-bd) !important;
+  color:var(--soft-neutral-tx) !important;
+}
+/* Order cards in right panel still get their red/amber/blue accent border —
+   that's a state signal worth keeping. */
+
+/* Cargues kanban column heads — tone down the heavy gradients */
+.cg-col--confirmed .cg-col-head{
+  background:linear-gradient(180deg,#eaf0f5,#cfdae5) !important;
+  border-bottom-color:#9aa9ba !important;
+}
+.cg-col--active .cg-col-head{
+  background:linear-gradient(180deg,#e6ede0,#cbd6bb) !important;
+  border-bottom-color:#92a37e !important;
+}
+.cg-col--confirmed .cg-col-count{border-color:#9aa9ba !important;color:#37496b !important;}
+.cg-col--active .cg-col-count{border-color:#92a37e !important;color:#3b4d2f !important;}
+
+
+/* ═════════ Mapa de ruta — bottom orders table ═════════ */
+.detail-panel{grid-column:1/3;grid-row:3;
+  background:#fff;
+  border:1px solid #9aa4af;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #fff inset,0 -1px #b4bcc6 inset,0 1px 3px rgba(20,28,38,.12);
+  display:flex;flex-direction:column;min-height:0;overflow:hidden;
+}
+.ro-head{
+  display:grid;
+  grid-template-columns:minmax(220px,1.2fr) minmax(260px,1.6fr) minmax(200px,1.1fr);
+  gap:14px;align-items:center;
+  padding:9px 12px;
+  background:linear-gradient(180deg,#f5f7fa 0%,#edf1f4 52%,#d9dfe6 100%);
+  border-bottom:1px solid #9aa4af;
+  box-shadow:0 1px #ffffff inset,0 -1px #c4ccd5 inset;
+}
+.ro-head-l{min-width:0;}
+.ro-title{font:800 11px var(--font);letter-spacing:.1em;color:#141b25;text-transform:uppercase;}
+.ro-sub{font:600 10.5px var(--font);color:#6c7480;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+
+.ro-stops{
+  display:grid;grid-template-columns:auto 1fr auto 1fr auto;
+  align-items:center;gap:0;justify-self:center;width:100%;max-width:340px;
+}
+.ro-stop{display:flex;flex-direction:column;align-items:center;min-width:0;}
+.ro-dot{
+  width:13px;height:13px;border-radius:50%;
+  background:#fff;border:2px solid #b3bcc6;
+  box-shadow:0 1px rgba(0,0,0,.18);
+}
+.ro-stop.active .ro-dot{
+  background:linear-gradient(180deg,#b8e88a,#5e9b2d);
+  border-color:#2f5f18;
+  box-shadow:0 0 0 3px rgba(94,155,45,.18),0 1px rgba(0,0,0,.2);
+}
+.ro-stop-label{
+  margin-top:4px;font:700 9.5px var(--font);
+  color:#6c7480;letter-spacing:.02em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:90px;
+}
+.ro-stop.active .ro-stop-label{color:#1b2230;}
+.ro-line{height:1px;background:#c8cdd4;margin:0 6px;margin-bottom:14px;}
+
+.ro-head-r{min-width:0;text-align:right;display:flex;flex-direction:column;gap:3px;align-items:flex-end;}
+.ro-progress-num{font:800 11.5px var(--font);color:#141b25;}
+.ro-progress{
+  width:160px;height:5px;
+  background:#dce1e7;border:1px solid #aab3bd;overflow:hidden;
+}
+.ro-progress-fill{
+  display:block;height:100%;
+  background:linear-gradient(180deg,#a7d06f,#5e9b2d);
+  box-shadow:0 -1px rgba(0,0,0,.18) inset,0 1px rgba(255,255,255,.3) inset;
+  transition:width .25s ease;
+}
+.ro-total-muted{font:600 10px var(--font);color:#6c7480;margin-top:2px;}
+
+.ro-tablewrap{flex:1;min-height:0;overflow:auto;background:#fff;}
+.ro-tablewrap::-webkit-scrollbar{height:6px;width:6px;}
+.ro-tablewrap::-webkit-scrollbar-track{background:#f0f2f4;}
+.ro-tablewrap::-webkit-scrollbar-thumb{background:#9098a0;}
+.ro-table{
+  width:100%;min-width:1080px;border-collapse:collapse;
+  background:#fff;font-size:11px;white-space:nowrap;
+  font-family:var(--font);
+}
+.ro-table th{
+  position:sticky;top:0;z-index:2;
+  padding:5px 8px;text-align:left;
+  background:linear-gradient(180deg,#fafbfc,#e5ebf1 62%,#d8e0e8);
+  border-right:1px solid #c2cad3;border-bottom:1px solid #828c97;
+  font-weight:800;color:#18202b;text-shadow:0 1px #fff;
+  letter-spacing:.02em;
+}
+.ro-table td{
+  padding:6px 8px;border-right:1px solid #e5eaf0;border-bottom:1px solid #e7ebf0;
+  vertical-align:middle;color:#1b2230;
+}
+.ro-table th.num,.ro-table td.num{text-align:right;font-variant-numeric:tabular-nums;}
+.ro-table th.ro-stop-col,.ro-table td.ro-stop-col{width:42px;text-align:center;padding:6px 4px;}
+.ro-table th.ro-actions-col{width:188px;}
+
+/* Active row — subtle amber accent (current stop) */
+.ro-row.active td{
+  background:linear-gradient(180deg,#fff8e8,#fcefcb) !important;
+}
+.ro-row.active td:first-child{
+  box-shadow:inset 3px 0 0 #c98a17;
+}
+
+/* Stop marker circle inside table */
+.ro-marker{
+  display:inline-grid;place-items:center;
+  width:21px;height:21px;border-radius:50%;
+  font:800 10.5px var(--mono);
+  color:#fff;border:1px solid rgba(0,0,0,.35);
+  text-shadow:0 -1px rgba(0,0,0,.4);
+  box-shadow:0 0 0 2px #fff,0 1px 2px rgba(0,0,0,.2);
+}
+.ro-marker.amber{background:linear-gradient(180deg,#e5bd3d,#c98a17);border-color:#7e540d;}
+.ro-marker.blue{background:linear-gradient(180deg,#5aa8d8,#1e6fb7);border-color:#0d4376;}
+
+/* Destination two-line */
+.ro-dest{min-width:0;max-width:200px;}
+.ro-dest-name{display:block;font-weight:600;color:#1b2230;overflow:hidden;text-overflow:ellipsis;}
+.ro-dest-city{display:block;font-size:10px;color:#6c7480;}
+
+.ro-prods{max-width:280px;overflow:hidden;text-overflow:ellipsis;color:#3d4450;}
+.ro-prods .ro-more{color:#6c7480;font-weight:600;margin-left:2px;}
+.ro-total{font-weight:800;color:#0f1720;}
+.ro-eta{color:#6c7480;font-variant-numeric:tabular-nums;}
+
+/* Status pill: align with our flat semantic badges */
+.ro-status{display:inline-flex;align-items:center;height:18px;padding:0 7px;font:800 9.5px/1 var(--font);letter-spacing:.04em;border-radius:0;}
+.ro-status.delivered{background:#d6e7c7 !important;border-color:#7ea25e !important;color:#27431a !important;}
+.ro-status.failed{background:#f1c8c0 !important;border-color:#b45c52 !important;color:#6f1a13 !important;}
+
+/* Compact inline buttons */
+.ro-actions{white-space:nowrap;display:flex;gap:5px;align-items:center;}
+.btn.ro-mini-primary,.btn.ro-mini-ghost{
+  height:21px;padding:0 8px;font:700 10px var(--font);min-width:0;
+  letter-spacing:.02em;
+}
+.btn.ro-mini-primary{
+  border:1px solid #274d14 !important;
+  background:linear-gradient(180deg,#a7d06f 0%,#8bbb55 38%,#6fa83b 62%,#568f2b 78%,#2f5f18 100%) !important;
+  color:#fff !important;
+  text-shadow:0 -1px rgba(0,0,0,.35) !important;
+  box-shadow:0 1px rgba(255,255,255,.28) inset,0 -1px rgba(0,0,0,.22) inset !important;
+}
+.btn.ro-mini-primary[disabled],.btn.ro-mini-ghost[disabled]{
+  opacity:.55;cursor:default !important;filter:saturate(.6);
+}
+.btn.ro-mini-ghost{
+  border:1px solid #b45c52 !important;
+  background:transparent !important;
+  color:#6f1a13 !important;
+  text-shadow:none !important;
+  box-shadow:none !important;
+}
+.btn.ro-mini-ghost:hover{background:rgba(187,55,37,.06) !important;}
+
+/* Footer row */
+.ro-foot-row td{
+  padding:7px 10px;
+  background:linear-gradient(180deg,#f7f9fb,#eef2f5) !important;
+  border-top:1px solid #c8cdd4;
+}
+.ro-foot{
+  text-align:right;font:600 10.5px var(--font);color:#6c7480;
+}
+.ro-foot b{color:#1b2230;font-weight:800;}
+
+/* ═════════ Cargues programados V2 — abierta / en_ruta ═════════ */
+.cg2-wrap{display:flex;flex-direction:column;gap:10px;padding:10px 12px 12px;height:100%;box-sizing:border-box;}
+
+/* Toolbar */
+.cg2-toolbar{
+  display:flex;align-items:center;gap:6px;
+  padding:7px 8px;
+  background:linear-gradient(180deg,#ffffff 0%,#f4f7f9 58%,#e8edf2 100%);
+  border:1px solid #8c95a0;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #fff inset,0 -1px #b4bcc6 inset;
+}
+.cg2-toolbar-spacer{flex:1;}
+.cg2-chips{display:flex;gap:6px;align-items:center;}
+.cg2-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  height:24px;padding:0 10px;
+  background:#ffffff;border:1px solid #c8d0d8;
+  font:700 11px var(--font);color:#3d4450;
+  letter-spacing:.01em;white-space:nowrap;
+}
+.cg2-chip b{font-weight:800;color:#1b2230;}
+.cg2-chip-dot{
+  width:8px;height:8px;border-radius:50%;flex:0 0 8px;
+  background:#9aa4af;box-shadow:0 0 0 1px rgba(0,0,0,.18) inset;
+}
+.cg2-chip--amber .cg2-chip-dot{background:#c98a17;box-shadow:0 0 0 1px #7e540d inset;}
+.cg2-chip--green .cg2-chip-dot{background:#5e9b2d;box-shadow:0 0 0 1px #2f5f18 inset;}
+.cg2-chip-dot.cg2-live{animation:cgLive 1.3s ease-in-out infinite;box-shadow:0 0 0 1px #2f5f18 inset,0 0 6px rgba(94,155,45,.7);}
+.cg2-chip--neutral{color:#46515e;}
+.cg2-search{position:relative;flex:1 1 240px;min-width:180px;max-width:340px;}
+.cg2-search svg{position:absolute;left:7px;top:50%;transform:translateY(-50%);color:#8a96a4;}
+.cg2-search .field{padding-left:24px;height:22px;}
+.cg2-select{width:110px;height:22px;}
+.cg2-new{height:24px;padding:0 12px;}
+
+/* Board grid */
+.cg2-board{
+  display:grid;grid-template-columns:48fr 52fr;gap:10px;
+  flex:1;min-height:0;
+}
+.cg2-col{
+  display:flex;flex-direction:column;min-width:0;min-height:0;
+  background:#eef2f6;border:1px solid #b8c0ca;
+  box-shadow:0 1px #ffffff inset;
+}
+.cg2-col--draft{background:#f1eee5;border-color:#bdb29a;}
+.cg2-col--active{background:#ecf4e5;border-color:#9fb988;}
+.cg2-col-head{
+  display:flex;align-items:center;gap:8px;
+  height:34px;padding:0 12px;flex:0 0 34px;
+  background:linear-gradient(180deg,#f4f7fa 0%,#e1e8ee 100%);
+  border-bottom:1px solid #b8c0ca;
+}
+.cg2-col--draft .cg2-col-head{
+  background:linear-gradient(180deg,#f6f0db,#e7dcb6);
+  border-bottom-color:#b6a374;
+}
+.cg2-col--active .cg2-col-head{
+  background:linear-gradient(180deg,#dceccf 0%,#bcd6a8 100%);
+  border-bottom-color:#7fa466;
+}
+.cg2-col-dot{
+  width:9px;height:9px;border-radius:50%;flex:0 0 9px;
+  background:#9aa4af;box-shadow:0 0 0 1px rgba(0,0,0,.2) inset;
+}
+.cg2-col-dot--amber{background:#c98a17;box-shadow:0 0 0 1px #7e540d inset;}
+.cg2-col-dot--green{background:#5e9b2d;box-shadow:0 0 0 1px #2f5f18 inset;}
+.cg2-col-dot--pulse{animation:cgLive 1.3s ease-in-out infinite;}
+.cg2-col-title{flex:0 0 auto;font:800 11px var(--font);color:#1b2230;text-transform:uppercase;letter-spacing:.1em;}
+.cg2-col-count{
+  font:800 10.5px var(--mono);color:#3d4450;
+  background:#fff;border:1px solid #b8c0cc;padding:1px 7px;font-variant-numeric:tabular-nums;
+}
+.cg2-col-sub{margin-left:auto;font:600 10px var(--font);color:#586572;}
+.cg2-col-body{
+  padding:10px;display:flex;flex-direction:column;gap:10px;
+  overflow:auto;flex:1;min-height:0;
+}
+.cg2-col-body::-webkit-scrollbar{width:5px;}
+.cg2-col-body::-webkit-scrollbar-thumb{background:#b0b8c2;}
+.cg2-col-body::-webkit-scrollbar-track{background:transparent;}
+
+/* Card */
+.cg2-card{
+  background:#fff;border:1px solid #b8c0ca;
+  box-shadow:0 0 0 1px #e5eaf0 inset,0 1px #fff inset,0 1px 3px rgba(20,28,38,.10);
+  padding:10px 12px 10px;display:flex;flex-direction:column;gap:9px;min-width:0;
+}
+.cg2-card--live{border-color:#7fa466;box-shadow:0 0 0 1px #e9f3df inset,0 1px #fff inset,0 0 0 1px rgba(94,155,45,.18),0 1px 4px rgba(20,28,38,.10);}
+.cg2-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.cg2-card-title{min-width:0;flex:1;}
+.cg2-route-id{
+  display:inline-block;font:800 9.5px/1 var(--mono);
+  color:#46515e;background:#eef1f4;border:1px solid #b3bcc6;padding:2px 6px;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+.cg2-route-name{
+  margin:5px 0 0;font:800 13.5px/1.2 var(--font);
+  color:#141b25;letter-spacing:.01em;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Meta rows */
+.cg2-meta{margin:0;display:flex;flex-direction:column;gap:4px;}
+.cg2-meta-row{display:grid;grid-template-columns:78px 1fr;align-items:center;gap:8px;font-size:11px;color:#3d4450;}
+.cg2-meta-row dt{font:800 9px var(--font);text-transform:uppercase;letter-spacing:.1em;color:#7b8794;margin:0;}
+.cg2-meta-row dd{
+  margin:0;color:#1b2230;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap;
+}
+.cg2-meta-row dd code{font:700 10.5px var(--mono);background:#eef1f4;border:1px solid #cdd5dd;padding:0 5px;color:#46515e;}
+.cg2-meta-row dd b{font-weight:800;}
+.cg2-truck-icon{font-size:12px;line-height:1;}
+.cg2-vehicle-dot{width:8px;height:8px;border-radius:50%;display:inline-block;flex:0 0 8px;box-shadow:0 0 0 1px rgba(0,0,0,.2) inset;}
+.cg2-vehicle-dot--green{background:#5e9b2d;box-shadow:0 0 0 1px #2f5f18 inset;}
+.cg2-vehicle-dot--amber{background:#c98a17;box-shadow:0 0 0 1px #7e540d inset;}
+.cg2-vehicle-empty{color:#8a96a4;font-style:italic;font-weight:600;}
+.muted{color:#6c7480;font-weight:500;}
+
+/* Destination chips */
+.cg2-dest-chips{display:flex;flex-wrap:wrap;gap:4px;}
+.cg2-dest-chip{
+  display:inline-flex;align-items:center;gap:5px;height:19px;padding:0 7px;
+  font:700 10px var(--font);color:#46515e;
+  background:#eef1f4;border:1px solid #c8d0d8;letter-spacing:.01em;
+}
+.cg2-pin{
+  width:6px;height:6px;border-radius:50%;flex:0 0 6px;
+  background:#8a96a4;box-shadow:0 0 0 1px #5a626d inset;
+}
+
+/* Toggle */
+.cg2-toggle{
+  display:flex;align-items:center;justify-content:space-between;gap:6px;
+  width:100%;border:0;background:transparent;cursor:default;
+  padding:6px 8px;font:700 10.5px var(--font);
+  color:#46515e;letter-spacing:.01em;
+  border-top:1px solid #e6ebf0;border-bottom:1px solid #e6ebf0;
+}
+.cg2-toggle:hover{background:#f4f7fa;color:#1b2230;}
+.cg2-toggle-caret{transition:transform .15s ease;color:#8a96a4;font-size:10px;}
+.cg2-toggle.is-open .cg2-toggle-caret{transform:rotate(180deg);color:#3d4450;}
+.cg2-pedidos-wrap{display:none;}
+.cg2-pedidos-wrap.is-open{display:block;}
+
+/* Inner pedidos table — lighter than main page tables */
+.cg2-pedidos{
+  width:100%;border-collapse:collapse;background:#fafbfc;
+  font:11px var(--font);
+}
+.cg2-pedidos th{
+  padding:5px 8px;text-align:left;
+  background:#eef2f6;border-bottom:1px solid #c8cdd4;
+  font:800 9.5px var(--font);color:#3d4450;
+  text-transform:uppercase;letter-spacing:.08em;
+}
+.cg2-pedidos td{padding:5px 8px;border-bottom:1px solid #e6ebf0;color:#1b2230;}
+.cg2-pedidos tr:last-child td{border-bottom:0;}
+.cg2-pedidos th.num,.cg2-pedidos td.num{text-align:right;font-variant-numeric:tabular-nums;}
+.cg2-pedidos th.cg2-stop,.cg2-pedidos td.cg2-stop{width:38px;padding:5px 4px;text-align:center;}
+.cg2-pedidos th.cg2-act-col,.cg2-pedidos td.cg2-act-cell{width:188px;}
+.cg2-pedidos-foot{
+  padding:6px 10px !important;text-align:right;
+  background:#f4f7fa;color:#6c7480;
+  font:600 10px var(--font);
+}
+.cg2-pedidos-foot b{color:#1b2230;font-weight:800;}
+
+/* Stop marker variants reused; add green variant */
+.ro-marker.green{background:linear-gradient(180deg,#a7d06f,#5e9b2d);border-color:#2f5f18;}
+
+/* Live status pill with pulsing dot */
+.cg2-status-live{display:inline-flex;align-items:center;gap:5px;}
+.cg2-live-pulse{
+  width:7px;height:7px;border-radius:50%;
+  background:radial-gradient(circle at 40% 35%,#bdef9a,#6dbb37);
+  box-shadow:0 0 0 1px #1a3810,0 0 6px rgba(90,180,60,.8);
+  animation:cgLive 1.3s ease-in-out infinite;
+}
+
+/* Progress block (live card) */
+.cg2-progress-block{display:flex;flex-direction:column;gap:5px;padding:6px 0;}
+.cg2-progress-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}
+.cg2-progress-label{font:800 9px var(--font);text-transform:uppercase;letter-spacing:.1em;color:#7b8794;}
+.cg2-progress-count{font:800 11px var(--font);color:var(--ds-green-tx);font-variant-numeric:tabular-nums;}
+.cg2-progress-bar{
+  position:relative;height:6px;
+  background:#e3eadc;border:1px solid #a8c590;overflow:hidden;
+}
+.cg2-progress-fill{
+  position:absolute;left:0;top:0;bottom:0;display:block;
+  background:linear-gradient(180deg,#8bbb55,#5e9b2d);
+  box-shadow:0 -1px rgba(0,0,0,.18) inset,0 1px rgba(255,255,255,.25) inset;
+  transition:width .25s ease;
+}
+
+/* Live table — slightly denser */
+.cg2-pedidos--live tr.cg2-live-row.is-done td{color:#46515e;}
+.cg2-live-row .cg2-act-dash{color:#8a96a4;font-weight:700;}
+.cg2-act-cell{white-space:nowrap;display:flex;gap:5px;align-items:center;padding:5px 6px;}
+.cg2-pill{display:inline-flex;align-items:center;height:18px;padding:0 7px;font:800 9.5px/1 var(--font);letter-spacing:.04em;border-radius:0;}
+
+/* Card actions */
+.cg2-card-actions{
+  display:flex;align-items:center;gap:5px;
+  padding-top:9px;border-top:1px solid #e6ebf0;margin-top:1px;
+}
+.cg2-card-actions .btn{
+  flex:1;justify-content:center;height:22px;padding:0 6px;
+  font-size:10.5px;min-width:0;
+}
+.cg2-card-actions .btn.primary{flex:1.4;}
+.cg2-card-actions .btn.ghost{
+  color:#3d4450 !important;
+  border:1px solid #c8d0d8 !important;
+  background:transparent !important;
+  text-shadow:none !important;
+  box-shadow:none !important;
+}
+.cg2-card-actions .btn.ghost:hover{
+  background:#eef2f6 !important;border-color:#a5adb8 !important;
+}
+
+@media(max-width:1100px){.cg2-board{grid-template-columns:1fr;} .cg2-toolbar{flex-wrap:wrap;}}
+
+/* ═════════ Cargues V2 — neutralize colors & unify buttons ═════════ */
+/* Column surfaces → flat neutral */
+.cg2-col,
+.cg2-col--draft,
+.cg2-col--active{
+  background:#eef1f4 !important;
+  border-color:#b3bcc6 !important;
+}
+.cg2-col-head,
+.cg2-col--draft .cg2-col-head,
+.cg2-col--active .cg2-col-head{
+  background:linear-gradient(180deg,#f4f6f9,#e1e5ea) !important;
+  border-bottom-color:#b3bcc6 !important;
+}
+/* Column dots: keep semantic color but no surface tint */
+.cg2-col-dot--amber{background:#c98a17 !important;box-shadow:0 0 0 1px #7e540d inset !important;}
+.cg2-col-dot--green{background:#5e9b2d !important;box-shadow:0 0 0 1px #2f5f18 inset !important;}
+
+/* Live card ring → neutral */
+.cg2-card,
+.cg2-card--live{
+  border:1px solid #b3bcc6 !important;
+  box-shadow:0 0 0 1px #e5eaf0 inset,0 1px #fff inset,0 1px 3px rgba(20,28,38,.10) !important;
+}
+
+/* Toolbar chips: drop colored fills, keep dot as the signal */
+.cg2-chip,
+.cg2-chip--amber,
+.cg2-chip--green,
+.cg2-chip--neutral{
+  background:#ffffff !important;
+  border:1px solid #c8d0d8 !important;
+  color:#3d4450 !important;
+}
+
+/* Stop markers in the inner tables → flat neutral with subtle hue */
+.cg2-pedidos .ro-marker,
+.cg2-pedidos .ro-marker.amber,
+.cg2-pedidos .ro-marker.blue,
+.cg2-pedidos .ro-marker.green{
+  background:#eef1f4 !important;
+  border:1px solid #aeb6c0 !important;
+  color:#3d4450 !important;
+  text-shadow:none !important;
+  box-shadow:0 0 0 2px #fff,0 1px 2px rgba(0,0,0,.10) !important;
+}
+
+/* Live status pill (was vivid green) → soft */
+.cg2-status-live,
+.cg2-card--live .status-badge.green.cg2-status-live{
+  background:#e9eee5 !important;border-color:#a8b59a !important;color:#3b4d2f !important;
+}
+
+/* Card actions: use the design-system buttons (no custom variants). */
+/* Convert cg-warn into a standard ghost button (no amber gradient). */
+.btn.cg-warn{
+  background:linear-gradient(180deg,#ffffff 0%,#f4f6f8 38%,#e8edf1 63%,#d8dee4 78%,#c8d0d8 100%) !important;
+  border:1px solid #8c95a0 !important;
+  color:#1c2028 !important;
+  text-shadow:0 1px #fff8 !important;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset !important;
+}
+.btn.cg-warn:hover{
+  background:linear-gradient(180deg,#f7faf7 0%,#edf3ea 42%,#e1ebdc 66%,#d3dfcf 100%) !important;
+}
+/* Reset live-row mini buttons to standard btn / btn.primary look */
+.btn.ro-mini-primary{
+  border:1px solid #274d14 !important;
+  background:linear-gradient(180deg,#a7d06f 0%,#8bbb55 38%,#6fa83b 62%,#568f2b 78%,#2f5f18 100%) !important;
+  color:#fff !important;
+  text-shadow:0 -1px rgba(0,0,0,.35) !important;
+  box-shadow:0 1px rgba(255,255,255,.28) inset,0 -1px rgba(0,0,0,.22) inset !important;
+  height:22px !important;font-size:10.5px !important;
+}
+.btn.ro-mini-ghost{
+  background:linear-gradient(180deg,#ffffff 0%,#f4f6f8 38%,#e8edf1 63%,#d8dee4 78%,#c8d0d8 100%) !important;
+  border:1px solid #8c95a0 !important;
+  color:#3d4450 !important;
+  text-shadow:0 1px #fff8 !important;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset !important;
+  height:22px !important;font-size:10.5px !important;
+}
+.btn.ro-mini-ghost:hover{
+  background:linear-gradient(180deg,#f7faf7,#e8efe2) !important;
+}
+
+/* Confirm-route + Asignar vehículo + + Nueva ruta = standard btn.primary */
+.cg2-card-actions .btn.primary,
+.cg2-new.btn.primary{
+  border:1px solid #274d14 !important;
+  background:linear-gradient(180deg,#a7d06f 0%,#8bbb55 38%,#6fa83b 62%,#568f2b 78%,#2f5f18 100%) !important;
+  color:#fff !important;
+  text-shadow:0 -1px rgba(0,0,0,.35) !important;
+  box-shadow:0 1px rgba(255,255,255,.28) inset,0 -1px rgba(0,0,0,.22) inset !important;
+}
+
+/* Status badges inside cards/tables — keep our flat tinted DS variants
+   but soften "amber Sin vehículo" so the card head reads informational */
+.cg2-card-head .status-badge.amber{
+  background:#f3ecd6 !important;border-color:#b9a974 !important;color:#5d4710 !important;
+}
+
+/* ═════════ Return-to-plant flow (Mapa de ruta + En ruta card) ═════════ */
+.rt-return{
+  padding:10px 12px 12px;display:flex;flex-direction:column;gap:10px;
+}
+.rt-return-row{
+  display:flex;align-items:center;justify-content:flex-end;gap:10px;flex-wrap:wrap;
+}
+.rt-return-hint{font:600 10.5px var(--font);color:#6c7480;}
+.rt-return-row .btn.primary[disabled]{
+  opacity:.55;cursor:default;filter:saturate(.55);
+}
+
+.rt-panel{
+  background:#fff;border:1px solid #b3bcc6;
+  box-shadow:0 0 0 1px #e5eaf0 inset,0 1px #fff inset,0 1px 4px rgba(20,28,38,.10);
+  padding:11px 14px 12px;
+  display:flex;flex-direction:column;gap:9px;
+}
+.rt-panel[hidden]{display:none;}
+.rt-panel-head h3{margin:0;font:800 12.5px var(--font);color:#141b25;letter-spacing:.01em;}
+.rt-panel-sub{margin:3px 0 0;font:600 10.5px var(--font);color:#6c7480;line-height:1.45;}
+
+.rt-checklist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1px;border:1px solid #d8dee4;background:#fafbfc;}
+.rt-checklist li{border-bottom:1px solid #e6ebf0;}
+.rt-checklist li:last-child{border-bottom:0;}
+.rt-checklist label{
+  display:flex;align-items:center;gap:9px;padding:7px 10px;cursor:default;
+  font:600 11px var(--font);color:#1b2230;
+}
+.rt-checklist input[type=checkbox]{
+  appearance:none;-webkit-appearance:none;
+  width:14px;height:14px;flex:0 0 14px;
+  border:1px solid #8c95a0;background:#fff;
+  box-shadow:inset 0 1px 1px rgba(0,0,0,.08);
+  display:inline-grid;place-items:center;
+  margin:0;
+}
+.rt-checklist input[type=checkbox]:checked{
+  background:linear-gradient(180deg,#8bbb55,#5e9b2d);border-color:#274d14;
+}
+.rt-checklist input[type=checkbox]:checked::after{
+  content:"";width:8px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px);
+}
+.rt-checklist label:has(input:not(:checked)){background:#fff7f3;}
+.rt-checklist label:has(input:not(:checked)) span:first-of-type b{text-decoration:line-through;color:#a37060;}
+.rt-checklist .muted{color:#6c7480;}
+
+.rt-panel-note{margin:0;font:600 10.5px var(--font);color:#6c7480;line-height:1.5;}
+.rt-panel-actions{display:flex;justify-content:flex-end;gap:6px;padding-top:3px;}
+
+.rt-toast{
+  margin-top:4px;padding:8px 12px;
+  background:#e9eee5;border:1px solid #a8b59a;color:#3b4d2f;
+  font:700 11px var(--font);letter-spacing:.01em;
+}
+
+/* En ruta card — return CTA block */
+.cg2-return{
+  display:flex;flex-direction:column;align-items:stretch;gap:3px;
+  padding-top:9px;border-top:1px solid #e6ebf0;
+}
+.cg2-return-btn{width:100%;height:26px;font:800 11px var(--font);}
+.cg2-return-hint{
+  margin:0;text-align:center;
+  font:600 10px var(--font);color:#6c7480;
+}
+.cg2-card.is-completed{opacity:.65;filter:saturate(.55);}
+.cg2-card.is-completed .cg2-return-btn{
+  background:#eef1f4 !important;color:#6c7480 !important;
+  border:1px solid #b3bcc6 !important;
+  text-shadow:none !important;
+  box-shadow:0 0 0 1px #d7dde4 inset !important;
+  pointer-events:none;
+}
+
+/* Bottom-table action area scoped layout fix */
+.detail-panel + .rt-return{
+  margin:0;padding:10px 14px 12px;background:transparent;
+}
+
+/* ═════════ Buttons — no text-shadow, subtle label gradient ═════════ */
+
+/* 1) Remove every text-shadow on buttons (defensive against !important rules) */
+.btn,
+.btn *,
+.btn:hover,
+.btn:focus,
+.btn:active,
+.btn.primary,
+.btn.ghost,
+.btn.icon,
+.btn.cg-warn,
+.btn.ro-mini-primary,
+.btn.ro-mini-ghost,
+.cg2-new,
+.pageheader .btn,
+.pageheader .btn.primary,
+.pageheader .btn.ghost,
+.pageheader .userpill,
+.av-mini,
+.userpill .name{
+  text-shadow:none !important;
+}
+
+/* 2) Subtle label gradient — applied to the auto-injected .btn-label span */
+.btn .btn-label{
+  display:inline;
+  background-image:linear-gradient(180deg,var(--lbl-a,#1c2028) 0%,var(--lbl-b,#2c333f) 100%);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent !important;
+  -webkit-text-fill-color:transparent;
+}
+
+/* Default light button — dark ink */
+.btn{ --lbl-a:#1c2028; --lbl-b:#2e3540; }
+
+/* Ghost (light surface) — slightly lifted ink */
+.btn.ghost{ --lbl-a:#3d4450; --lbl-b:#4d5663; }
+
+/* Primary (green CTA, white text) — near-white → faint warm-mint */
+.btn.primary{ --lbl-a:#ffffff; --lbl-b:#ecf2e3; }
+
+/* Danger-ghost mini button (red ink on transparent) */
+.btn.ro-mini-ghost{ --lbl-a:#6f1a13; --lbl-b:#88251a; }
+
+/* Header buttons sit on dark shell — bright label ink */
+.pageheader .btn{ --lbl-a:#e9eef6; --lbl-b:#cfd6e0; }
+.pageheader .btn.ghost{ --lbl-a:#b3bac6; --lbl-b:#9aa2af; }
+.pageheader .btn.primary{ --lbl-a:#ffffff; --lbl-b:#e9f1da; }
+
+/* Misc neutralized variants from earlier work */
+.btn.cg-warn,
+.btn.ro-mini-primary{ /* inherit primary/default automatically */ }
+
+/* ═════════ Border system — unified hierarchy ═════════ */
+:root{
+  /* Dark shell */
+  --bd-shell-outer:#020405;     /* truly dark separator (sidebar/header outer edges) */
+  --bd-shell-inner:#1e232a;     /* internal shell divisions */
+  --bd-shell-faint:#252a32;     /* sidebar item dividers / faint inset highlights */
+
+  /* Light surface borders */
+  --bd-strong:#a4adb8;          /* top-level panel + dashboard cards */
+  --bd-medium:#bac3cd;          /* sub-panel borders, ghost/default buttons */
+  --bd-soft:#cdd5dd;            /* inputs, chips, table outer */
+  --bd-softer:#dde2e8;          /* table row borders (vertical) */
+  --bd-divider:#e7ebf0;         /* horizontal row dividers, inner separators */
+}
+
+/* ───── Shell: darker, integrated separators ───── */
+.side,
+.pageheader{
+  border-color:var(--bd-shell-outer) !important;
+}
+.side{
+  border-right:1px solid var(--bd-shell-outer) !important;
+}
+.pageheader{
+  border-bottom:1px solid var(--bd-shell-outer) !important;
+}
+/* Sidebar interior elements: faint dark */
+.ws{border:1px solid var(--bd-shell-outer) !important;}
+.side-search{border:1px solid var(--bd-shell-outer) !important;}
+.ss{border-bottom:1px solid var(--bd-shell-inner) !important;}
+.side-sep{background:linear-gradient(90deg,transparent,var(--bd-shell-inner) 20%,var(--bd-shell-inner) 80%,transparent) !important;}
+.side-foot{border-top:1px solid var(--bd-shell-outer) !important;}
+.info-stat{border:1px solid var(--bd-shell-inner) !important;}
+.info-mark{border-color:#1f3a1c !important;}  /* keep semantic green tint */
+.hdr-sep{background:rgba(255,255,255,.10) !important;}
+
+/* Sidebar nav: kill stray hover/active border bleed */
+.nav,a.nav{border-left-color:transparent !important;}
+.nav.active,a.nav.active{border-left-color:#5e9b2d !important;}  /* keep the cue */
+
+/* ───── Main containers / structural panels ───── */
+.bento,
+.panel,
+.dash-panel,
+.dash-panel .order-table-wrap,
+.audit-panel,
+.audit-panel.tabbed-panel,
+.cg2-card,
+.cg2-col,
+.detail-panel,
+.dash-panel,
+.bento>.panel,
+.metric-card,
+.audit-metrics .metric-card{
+  border:1px solid var(--bd-strong) !important;
+}
+.bento>.panel{border-top:1px solid var(--bd-strong) !important;}
+.dash-panel-head,
+.head,
+.cg2-col-head,
+.tabbar{
+  border-bottom:1px solid var(--bd-medium) !important;
+}
+.bottom-status,
+.bottom-status.audit{
+  border-top:1px solid var(--bd-medium) !important;
+}
+.footer{border-top:1px solid var(--bd-medium) !important;}
+
+/* ───── Inputs / dropdowns / pickers ───── */
+.field,
+.qinput,
+.pinput,
+.dp-display,
+.dp-btn,
+.dp-nav,
+.dash-date-display,
+.dash-date-btn,
+.head-filter-btn,
+.cg2-select,
+.small-icon{
+  border:1px solid var(--bd-medium) !important;
+}
+.fchip{border:1px solid var(--bd-medium) !important;}
+
+/* ───── Buttons (light surface variants) ───── */
+.btn{
+  border:1px solid var(--bd-medium) !important;
+}
+.btn.ghost{
+  border:1px solid var(--bd-soft) !important;
+  background:transparent !important;
+}
+/* Primary keeps its dark green border */
+.btn.primary{
+  border:1px solid #274d14 !important;
+}
+.btn.ro-mini-ghost{border:1px solid var(--bd-medium) !important;}
+
+/* ───── Tables (consistent across views) ───── */
+.table,
+.order-table,
+.ro-table,
+.audit-table,
+.cg2-pedidos,
+.product-detail-table,
+.native-product-table,
+.tablewrap > table{
+  /* nothing — borders on cells below */
+}
+.tablewrap{border:1px solid var(--bd-soft) !important;}
+.order-table-wrap,
+.ro-tablewrap,
+.audit-table-wrap{border-top:0 !important;}
+
+.table th,
+.order-table th,
+.ro-table th,
+.audit-table th,
+.cg2-pedidos th,
+.product-detail-table th,
+.native-product-table th{
+  border-right:1px solid var(--bd-softer) !important;
+  border-bottom:1px solid var(--bd-medium) !important;
+}
+.table td,
+.order-table td,
+.ro-table td,
+.audit-table td,
+.cg2-pedidos td,
+.product-detail-table td,
+.native-product-table td{
+  border-right:1px solid var(--bd-divider) !important;
+  border-bottom:1px solid var(--bd-divider) !important;
+}
+.order-table th:last-child,
+.ro-table th:last-child,
+.audit-table th:last-child,
+.cg2-pedidos th:last-child,
+.table th:last-child{ border-right:0 !important; }
+.order-table td:last-child,
+.ro-table td:last-child,
+.audit-table td:last-child,
+.cg2-pedidos td:last-child,
+.table td:last-child{ border-right:0 !important; }
+.detail-cell,
+.detail-row .detail-cell{
+  border-top:1px solid var(--bd-medium) !important;
+  border-bottom:1px solid var(--bd-medium) !important;
+}
+
+/* ───── Chips / badges: align to soft border family,
+   keep semantic colored borders where they signal state ───── */
+.badge,
+.oc-chip,
+.status-badge.neutral,
+.cg2-dest-chip,
+.cg2-chip,
+.cg2-route-id,
+.chip{
+  border:1px solid var(--bd-soft) !important;
+}
+/* Tinted badges keep their colored borders (defined elsewhere) */
+
+/* ───── Filter buttons in dashboard ───── */
+.head-filter-btn,
+.dash-date-btn{
+  border:1px solid var(--bd-medium) !important;
+}
+
+/* ───── Misc cleanups (no random colored borders) ───── */
+.bento>.notif-row{border-top:1px solid var(--bd-medium) !important;}
+.notif-card{
+  /* keep the colored LEFT border accent; rest is soft */
+  border:1px solid var(--bd-soft) !important;
+  border-left-width:3px !important;
+}
+.notif-card.amber{border-left-color:var(--ds-amber) !important;}
+.notif-card.red{border-left-color:var(--ds-red) !important;}
+.notif-card.green{border-left-color:var(--ds-green) !important;}
+.notif-card.blue{border-left-color:var(--ds-blue) !important;}
+
+/* Cargues V2 inner pedidos table — quieter header */
+.cg2-pedidos th{
+  border-bottom:1px solid var(--bd-soft) !important;
+  background:#eef2f6 !important;
+}
+
+/* Order cards (Despacho right panel) keep colored left accent */
+.order-card{border:1px solid var(--bd-soft) !important;}
+.order-card.amber{border-left:3px solid var(--ds-amber) !important;}
+.order-card.red{border-left:3px solid var(--ds-red) !important;}
+.order-card.green{border-left:3px solid var(--ds-green) !important;}
+.order-card.blue{border-left:3px solid var(--ds-blue) !important;}
+
+/* Metric card left rails kept colored, outer border unified */
+.metric-card{
+  /* outer border already strong; rail keeps its color via existing rule */
+}
+
+/* Right rail / collapsible side (Auditoria) */
+.side-rail{border-left:1px solid var(--bd-medium) !important;}
+.side-toggle{border:1px solid var(--bd-medium) !important;}
+
+/* Tabs */
+.tab-btn,
+.audit-tab{
+  border-color:transparent !important;
+}
+
+/* Tooltip / popover dropdowns */
+.action-pop,
+.menu,
+.dp-popup,
+.dash-date-popup{
+  border:1px solid var(--bd-strong) !important;
+}
+
+/* Inline panels and toasts */
+.rt-panel,
+.cg2-rt-panel{
+  border:1px solid var(--bd-medium) !important;
+}
+.rt-toast{
+  border:1px solid #a8b59a !important; /* semantic success */
+}
+.rt-checklist{border:1px solid var(--bd-soft) !important;}
+.rt-checklist li{border-bottom:1px solid var(--bd-divider) !important;}
+.rt-checklist li:last-child{border-bottom:0 !important;}
+
+/* Stop markers — refined ring */
+.ro-marker{
+  border:1px solid rgba(0,0,0,.25) !important;
+}
+
+/* ═════════ Shell borders — pure black, visible, homogeneous ═════════ */
+:root{
+  --bd-shell-outer:#000000;       /* perimeter of the dark shell */
+  --bd-shell-inner:#262b33;       /* internal sidebar dividers */
+  --bd-shell-faint:#2c323a;
+}
+.side{
+  border-right:1px solid #000 !important;
+  box-shadow:1px 0 0 #000,inset 0 0 0 1px transparent !important;
+}
+.pageheader{
+  border-bottom:1px solid #000 !important;
+  box-shadow:0 1px 0 #000,0 2px 6px rgba(0,0,0,.32) !important;
+}
+.side-foot{
+  border-top:1px solid #000 !important;
+  box-shadow:0 -1px 0 #000 !important;
+}
+.ws,
+.side-search,
+.info-stat{
+  border:1px solid #000 !important;
+}
+/* Sub-divisions inside the dark shell stay subtle but consistent */
+.ss{border-bottom:1px solid var(--bd-shell-inner) !important;}
+.side-sep{
+  background:linear-gradient(90deg,transparent,var(--bd-shell-inner) 20%,var(--bd-shell-inner) 80%,transparent) !important;
+}
+
+/* ═════════ Sidebar — single seamless surface + visible noise ═════════ */
+/* Make the footer card share the sidebar's surface */
+.side-foot{
+  background:transparent !important;
+  box-shadow:0 -1px 0 #000 !important;     /* keep just the crisp black separator */
+}
+.info-card{
+  background:transparent !important;        /* inherit the sidebar gradient */
+}
+/* Tighten info-stat tiles so they read as inset chips on the same surface */
+.info-stat{
+  background:rgba(255,255,255,.03) !important;
+  border:1px solid rgba(255,255,255,.06) !important;
+  box-shadow:inset 0 1px rgba(255,255,255,.04) !important;
+}
+
+/* Stronger matte noise on the sidebar so the texture actually reads */
+.side::before{
+  opacity:.95 !important;
+  mix-blend-mode:soft-light !important;
+}
+.side::after{
+  /* a touch more contrast in the corner light/shadow */
+  background:
+    radial-gradient(circle at 20% -10%,rgba(255,255,255,.045),transparent 38%),
+    radial-gradient(circle at 110% 110%,rgba(0,0,0,.50),transparent 45%) !important;
+}
+/* Match the header's noise visibility */
+.pageheader::before{
+  opacity:.85 !important;
+  mix-blend-mode:soft-light !important;
+}
+
+/* ═════════ Final pass — uniform 1px borders + no shell noise ═════════ */
+
+/* 1) Remove the matte noise overlay from the application shell entirely */
+.side::before,
+.pageheader::before{
+  display:none !important;
+  content:none !important;
+  background:none !important;
+}
+
+/* 2) Force every border to a uniform 1px thin stroke project-wide. */
+*,
+*::before,
+*::after{
+  border-width:1px !important;
+}
+/* Cover any element that explicitly sets one side's width */
+.notif-card,
+.notif-card.amber,
+.notif-card.red,
+.notif-card.green,
+.notif-card.blue,
+.order-card,
+.order-card.amber,
+.order-card.red,
+.order-card.green,
+.order-card.blue,
+.panel.status-amber,
+.panel.status-red,
+.side-card.status-amber,
+.side-card.status-green,
+.side-card.status-red,
+.metric-card,
+.audit-metrics .metric-card,
+.ctx-card.with-accent,
+.ctx-card.amber-accent,
+.ctx-card.red-accent,
+.ctx-card.green-accent,
+.cg2-card,
+.cg2-card--live,
+.cg2-card.with-accent,
+.cg2-col,
+.cg2-col--draft,
+.cg2-col--active,
+.cg-warn,
+.btn.primary,
+.totals-bar,
+.head,
+.head.amber-head,
+.head.red-head,
+.iva-bar,
+.dash-panel-head,
+.detail-cell,
+.tabbar,
+.audit-tab.active::after,
+.bottom-status,
+.bottom-status.audit{
+  border-width:1px !important;
+}
+/* Specific overrides for sides that were previously 2-3px */
+.notif-card{border-left-width:1px !important;}
+.order-card{border-left-width:1px !important;}
+.metric-card::before{width:3px !important;}  /* keep colored left rail (pseudo) — not a border */
+.audit-metrics .metric-card::before{width:3px !important;}
+.totals-bar{border-top-width:1px !important;}
+.ro-row.active td:first-child{box-shadow:inset 1px 0 0 #c98a17 !important;}
+
+/* Header divider strip we added (.hdr-sep) is 1px wide already; keep it */
+
+/* ═════════ Unified shell — no visible seam between sidebar and header ═════════ */
+/* Remove the vertical line between sidebar and header (and below) — they share
+   the same surface. The dark↔light boundary moves onto the content body. */
+.side{
+  border-right:0 !important;
+  box-shadow:none !important;
+}
+/* Page body (light) carries the left black border so the shell stays framed */
+.main{
+  border-left:1px solid #000 !important;
+}
+/* Header bottom border stays — it's the dark↔light boundary below the header */
+.pageheader{
+  border-bottom:1px solid #000 !important;
+  box-shadow:0 1px 0 #000,0 2px 6px rgba(0,0,0,.32) !important;
+}
+/* If anything in the existing shell tried to add a 1px highlight on the inner
+   edge of the sidebar (the original ws inset), neutralize it where it would
+   re-introduce a seam */
+.side{
+  background-clip:padding-box !important;
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a1e24">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Agroventas">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
+</head>
+<body>
+<div class="window"><div class="shell">
+<aside class="side">
+<div class="ws">
+<svg aria-label="Agroventas" class="ws-logo" role="img" viewBox="0 0 64 64">
+<defs>
+<linearGradient gradientUnits="userSpaceOnUse" id="agvLogo" x1="0" x2="0" y1="4" y2="60">
+<stop stop-color="#89bf55"></stop>
+<stop offset=".52" stop-color="#5e9b2d"></stop>
+<stop offset="1" stop-color="#3f731f"></stop>
+</linearGradient>
+</defs>
+<path d="M32 6 57 51c-8.7-3.2-16.8-4.8-25-4.8S15.7 47.8 7 51L32 6Z" fill="url(#agvLogo)"></path>
+<path d="M31.5 34 21.8 49c6.5-.9 13-.9 19.5 0L31.5 34Z" fill="#11161d" opacity=".96"></path>
+<circle cx="32" cy="25" fill="#11161d" opacity=".96" r="5.2"></circle>
+<path d="M7 54c16.2-5.8 34-5.8 50 0-17.4-2.3-32.6-2.3-50 0Z" fill="url(#agvLogo)"></path>
+</svg>
+<div class="ws-copy">
+<div class="ws-n">Agroventas</div>
+<div class="ws-e">SOFTWARE • AGROINSUMOS S.A.S</div>
+</div>
+<svg class="ws-chev" fill="none" height="10" viewBox="0 0 12 12" width="10">
+<path d="M3 4.5L6 2L9 4.5M3 7.5L6 10L9 7.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path>
+</svg>
+</div>
+<div class="side-search">
+<svg fill="none" height="11" viewBox="0 0 12 12" width="11">
+<circle cx="5" cy="5" r="3" stroke="currentColor" stroke-width="1.3"></circle>
+<path d="M7.5 7.5L10 10" stroke="currentColor" stroke-linecap="round" stroke-width="1.3"></path>
+</svg>
+Buscar…<span class="kbd">Ctrl+K</span>
+</div>
+<div class="side-scroll">
+<div class="ss"><span>Operaciones</span></div>
+<ul class="navlist">
+<li><a class="nav" href="Vista general.html">
+<svg fill="none" viewBox="0 0 15 15">
+<rect height="5" stroke="currentColor" stroke-width="1.2" width="5" x="2" y="2"></rect>
+<rect height="5" stroke="currentColor" stroke-width="1.2" width="5" x="8" y="2"></rect>
+<rect height="5" stroke="currentColor" stroke-width="1.2" width="5" x="2" y="8"></rect>
+<rect height="5" stroke="currentColor" stroke-width="1.2" width="5" x="8" y="8"></rect>
+</svg>
+Vista General
+</a></li>
+<li><a class="nav" href="Pedido.html">
+<svg fill="none" viewBox="0 0 15 15">
+<rect height="11" stroke="currentColor" stroke-width="1.2" width="10" x="2.5" y="2"></rect>
+<path d="M5 5.5h5M5 7.5h5M5 9.5h3" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+</svg>
+Pedidos <span class="pill">14 nuevo</span>
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<rect height="9" stroke="currentColor" stroke-width="1.2" width="10" x="2.5" y="3"></rect>
+<path d="M5 2v2M10 2v2" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+<path d="M5 7.5h5M5 9.5h3" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+</svg>
+Cotizaciones
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<path d="M2.5 5.5L7.5 3L12.5 5.5V11.5L7.5 14L2.5 11.5V5.5Z" stroke="currentColor" stroke-width="1.2"></path>
+<path d="M7.5 3v11M2.5 5.5l5 3 5-3" stroke="currentColor" stroke-width="1.1"></path>
+</svg>
+Inventario <span class="cnt">2.4k</span>
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<path d="M7.5 2L13 4V7c0 3.5-2.5 5.5-5.5 6C2.5 12.5 2 9 2 7V4L7.5 2Z" stroke="currentColor" stroke-width="1.2"></path>
+<path d="M5.5 7l1.5 1.5 2.5-2.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"></path>
+</svg>
+Trazabilidad
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<path d="M2 11.5l3.5-5 2.5 2.5 2.5-4L13 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"></path>
+<rect height="12" stroke="currentColor" stroke-width="1.1" width="12" x="1.5" y="1.5"></rect>
+</svg>
+Reportes <span class="beta-tag">BETA</span>
+</a></li>
+</ul>
+<div class="ss"><span>Facturación</span></div>
+<ul class="navlist">
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<path d="M3 2h9v11H3V2Z" stroke="currentColor" stroke-width="1.2"></path>
+<path d="M5 5.5h5M5 7.5h5M5 9.5h3" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+</svg>
+Facturación
+</a></li>
+<li><a class="nav active" href="Despacho.html">
+<svg fill="none" viewBox="0 0 15 15">
+<rect height="5.5" stroke="currentColor" stroke-width="1.2" width="8.5" x="1.5" y="6"></rect>
+<path d="M10 7.5l3 1.2v2.8h-3V7.5Z" stroke="currentColor" stroke-width="1.2"></path>
+<circle cx="4" cy="12.2" r="1.2" stroke="currentColor" stroke-width="1.1"></circle>
+<circle cx="11.5" cy="12.2" r="1.2" stroke="currentColor" stroke-width="1.1"></circle>
+</svg>
+Despacho <span class="live-dot"></span>
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<path d="M2 10.5h11M4.5 10.5V5.5M7.5 10.5V3.5M10.5 10.5V7" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+</svg>
+Cartera
+</a></li>
+</ul>
+<div class="ss"><span>Bodegas activas</span></div>
+<ul class="navlist">
+<li class="pin"><span class="sw" style="background:#3c78cc;"></span>Bodega 01 <span class="pmeta">58</span></li>
+<li class="pin"><span class="sw" style="background:#c98a17;"></span>Bodega 02 <span class="pmeta">31</span></li>
+<li class="pin"><span class="sw" style="background:#e05030;"></span>Bodega 03 <span class="pmeta">24</span></li>
+<li class="pin"><span class="sw" style="background:#5e9b2d;"></span>Bodega 04 <span class="pmeta">12</span></li>
+</ul>
+<div class="ss"><span>Administración</span></div>
+<ul class="navlist">
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<circle cx="7.5" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.2"></circle>
+<path d="M2.5 13c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+</svg>
+Clientes
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<circle cx="7.5" cy="7.5" r="2" stroke="currentColor" stroke-width="1.2"></circle>
+<path d="M7.5 2v1.5M7.5 11.5V13M2 7.5h1.5M11.5 7.5H13" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+<path d="M4.2 4.2l1.1 1.1M9.7 9.7l1.1 1.1M4.2 10.8l1.1-1.1M9.7 5.3l1.1-1.1" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+</svg>
+Configuración
+</a></li>
+<li><a class="nav" href="Auditoria.html">
+<svg fill="none" viewBox="0 0 15 15">
+<path d="M7.5 2L13 4.5V8c0 3-2.5 5-5.5 5S2 11 2 8V4.5L7.5 2Z" stroke="currentColor" stroke-width="1.2"></path>
+<path d="M5 7.5l1.5 1.5 3-3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"></path>
+</svg>
+Auditoría
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="1.2"></circle>
+<path d="M7.5 10V9c0-1 1-1.5 1-2.5a1.5 1.5 0 00-3 0" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+<circle cx="7.5" cy="11" fill="currentColor" r=".6"></circle>
+</svg>
+Ayuda y Docs
+</a></li>
+</ul>
+</div>
+<div class="side-foot">
+<div class="info-card">
+<div class="info-top">
+<div class="info-mark">
+<svg fill="none" height="13" viewBox="0 0 16 16" width="13">
+<path d="M8 1.5L14 4.5V8.5C14 12 11 14 8 14.5C5 14 2 12 2 8.5V4.5L8 1.5Z" stroke="currentColor" stroke-width="1.4"></path>
+<path d="M5 8l2 2 4-3.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"></path>
+</svg>
+</div>
+<div>
+<div class="info-title">Estado Del Sistema</div>
+<div class="info-sub">en línea</div>
+</div>
+</div>
+<div class="info-stats">
+<div class="info-stat"><small>Pendientes</small><b>11</b></div>
+<div class="info-stat"><small>En ruta</small><b>1</b></div>
+<div class="info-stat"><small>Sync</small><b style="color:#60b840;">OK</b></div>
+</div>
+<div class="info-note">
+<span class="info-dot"></span>Dispatch board estable · sync 14:32
+</div>
+</div>
+</div>
+</aside>
+
+<main class="main">
+  <div class="pageheader">
+<div class="page-crumbs">
+<span class="okmark">✓</span>
+<span class="sep">/</span>
+<span class="crumb">Despacho</span><span class="sep">/</span><span class="here">Planificación de rutas</span>
+</div>
+<div class="page-actions">
+<button class="btn ghost" type="button">Guardar ruta</button>
+<button class="btn primary" type="button">+ Confirmar despacho</button>
+<div class="hdr-sep"></div>
+<button class="btn icon" title="Notificaciones" type="button">
+<svg fill="none" height="14" viewBox="0 0 16 16" width="14">
+<path d="M8 2a5 5 0 00-5 5v3l-1 1.5h12L13 10V7a5 5 0 00-5-5Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.3"></path>
+<path d="M6.5 13.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-linecap="round" stroke-width="1.3"></path>
+</svg>
+<span class="dot-alert"></span>
+</button>
+<div class="userpill">
+<div class="av-mini">JE</div>
+<div>
+<span class="name">Juan Eduardo</span>
+<span class="role">Admin · insumos-norte</span>
+</div>
+</div>
+</div>
+</div>
+  <div class="tabs"><button class="tab-btn active" data-tab="tab-map">🗺 Mapa de ruta</button><button class="tab-btn" data-tab="tab-cargues">📋 Cargues programados <span class="tab-badge">3</span></button><button class="tab-btn" data-tab="tab-history">✅ Historial de cargues</button></div>
+  <div class="page-body">
+    <section class="tab-panel active" id="tab-map">
+      <div class="route-grid">
+        <div class="panel map-panel" data-tour="tour-mapa-ruta">
+          <iframe class="map-img" title="Ruta Google Maps Cartago a Dosquebradas" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://maps.google.com/maps?saddr=Cartago,Colombia&daddr=Santa+Rosa+de+Cabal,Colombia+to:Dosquebradas,Colombia&hl=es&z=11&output=embed"></iframe>
+          <div class="map-shade"></div>
+        </div>
+        <div class="panel controls-panel">
+          <div style="display:flex;gap:5px;min-width:0;overflow:hidden"><span class="chip green">🟢 Camión 01 · NTQ-847</span><span class="chip amber">🟡 Camión 02 · En ruta Manizales</span><span class="chip green">🟢 Furgón 01 · Disponible</span></div>
+          <div class="legend"><span><i class="ldot green"></i>Procesado</span><span><i class="ldot amber"></i>⚠ Urgente</span><span><i class="ldot blue"></i>En ruta</span><span style="color:#a0a8b0">|</span><span>Fecha cargue: <b>mié, 21 may 2026</b></span></div>
+        </div>
+        <aside class="panel orders-panel" data-tour="tour-panel-pedidos">
+          <div class="orders-head"><div><span class="orders-title">Pedidos pendientes</span><span class="count">11</span></div><div class="orders-tools"><button class="tool-btn">⌕</button><button class="tool-btn">▾</button></div></div>
+          <div class="order-meta"><div class="metric-line"><b>$67.4M acumulado</b><span class="tag red">3 urgentes</span></div><input class="field" style="width:100%" placeholder="Buscar cliente o OP…"></div>
+          <div class="orders-list" id="ordersList">
+            <div class="order-card amber expanded selected" data-order="OP-2026-0090"><div class="oc-head"><div><span class="order-pin" title="Ubicación del pedido" aria-label="Pin"><svg width="9" height="11" viewBox="0 0 10 12" fill="none" aria-hidden="true"><path d="M5 .6C2.6 .6 .8 2.4 .8 4.8c0 3.2 4.2 6.6 4.2 6.6s4.2-3.4 4.2-6.6C9.2 2.4 7.4 .6 5 .6Z" fill="#bb3725" stroke="#6f1a13" stroke-width=".7"/><circle cx="5" cy="4.6" r="1.45" fill="#fff"/></svg></span><span class="op">OP-2026-0090</span><div class="client">Distribuidora Campos Verdes</div></div><span class="tag amber">⚠ Urgente · 5 días</span><div class="amount">$5.670.000 <span class="caret">▲</span></div></div><div class="oc-body"><div class="kv"><b>Destino</b><span>Bodega Central — Pereira</span></div><div class="kv"><b>Productos</b><span>DUAL GOLD 960 EC X 20 × 8 · AUDAX FS 600 X CC × 2.000 CC</span></div><div class="kv"><b>Oceanic</b><span class="tag green">Procesado</span></div><button class="btn primary select-order">→ Seleccionar este pedido</button></div></div>
+            <div class="order-card red" data-order="OP-2026-0092"><div class="oc-head"><div><span class="order-pin" title="Ubicación del pedido" aria-label="Pin"><svg width="9" height="11" viewBox="0 0 10 12" fill="none" aria-hidden="true"><path d="M5 .6C2.6 .6 .8 2.4 .8 4.8c0 3.2 4.2 6.6 4.2 6.6s4.2-3.4 4.2-6.6C9.2 2.4 7.4 .6 5 .6Z" fill="#bb3725" stroke="#6f1a13" stroke-width=".7"/><circle cx="5" cy="4.6" r="1.45" fill="#fff"/></svg></span><span class="op">OP-2026-0092</span><div class="client">Coop. Agricultores del Eje</div></div><span class="tag red">Vencido · 7 días</span><div class="amount">$12.800.000 <span class="caret">▼</span></div></div><div class="oc-body"><div class="kv"><b>Destino</b><span>Hacienda San Marcos — Santa Rosa de Cabal</span></div><div class="kv"><b>Productos</b><span>ANTRACOL WP 70 X 400 · COSMO-OIL EO X 200</span></div><div class="kv"><b>Oceanic</b><span class="tag green">Procesado</span></div><button class="btn primary select-order">→ Seleccionar este pedido</button></div></div>
+            <div class="orders-divider" role="separator" aria-label="Sin urgencia"><span>Sin urgencia</span></div>
+            <div class="order-card green" data-order="OP-2026-0089"><div class="oc-head"><div><span class="order-pin" title="Ubicación del pedido" aria-label="Pin"><svg width="9" height="11" viewBox="0 0 10 12" fill="none" aria-hidden="true"><path d="M5 .6C2.6 .6 .8 2.4 .8 4.8c0 3.2 4.2 6.6 4.2 6.6s4.2-3.4 4.2-6.6C9.2 2.4 7.4 .6 5 .6Z" fill="#bb3725" stroke="#6f1a13" stroke-width=".7"/><circle cx="5" cy="4.6" r="1.45" fill="#fff"/></svg></span><span class="op">OP-2026-0089</span><div class="client">Agropecuaria del Valle</div></div><span class="tag green">Procesado</span><div class="amount">$8.920.000 <span class="caret">▼</span></div></div><div class="oc-body"><div class="kv"><b>Destino</b><span>Lote 3 El Bosque — Dosquebradas</span></div><div class="kv"><b>Productos</b><span>DUAL GOLD 960 EC X 20 · COSMO R 14-8-19 X 12</span></div><div class="kv"><b>Oceanic</b><span class="tag green">IZ-5388</span></div><button class="btn primary select-order">→ Seleccionar este pedido</button></div></div>
+            <div class="order-card green" data-order="OP-2026-0086"><div class="oc-head"><div><span class="order-pin" title="Ubicación del pedido" aria-label="Pin"><svg width="9" height="11" viewBox="0 0 10 12" fill="none" aria-hidden="true"><path d="M5 .6C2.6 .6 .8 2.4 .8 4.8c0 3.2 4.2 6.6 4.2 6.6s4.2-3.4 4.2-6.6C9.2 2.4 7.4 .6 5 .6Z" fill="#bb3725" stroke="#6f1a13" stroke-width=".7"/><circle cx="5" cy="4.6" r="1.45" fill="#fff"/></svg></span><span class="op">OP-2026-0086</span><div class="client">Coop. Agricultores del Eje</div></div><span class="tag green">Procesado</span><div class="amount">$3.890.000 <span class="caret">▼</span></div></div><div class="oc-body"><div class="kv"><b>Destino</b><span>Lote 2 — Armenia</span></div><div class="kv"><b>Productos</b><span>AUDAX FS 600 X CC · COSMO-OIL EO X 200</span></div><div class="kv"><b>Oceanic</b><span class="tag green">IZ-5380</span></div><button class="btn primary select-order">→ Seleccionar este pedido</button></div></div>
+            <div class="order-card blue" data-order="OP-2026-0093"><div class="oc-head"><div><span class="order-pin" title="Ubicación del pedido" aria-label="Pin"><svg width="9" height="11" viewBox="0 0 10 12" fill="none" aria-hidden="true"><path d="M5 .6C2.6 .6 .8 2.4 .8 4.8c0 3.2 4.2 6.6 4.2 6.6s4.2-3.4 4.2-6.6C9.2 2.4 7.4 .6 5 .6Z" fill="#bb3725" stroke="#6f1a13" stroke-width=".7"/><circle cx="5" cy="4.6" r="1.45" fill="#fff"/></svg></span><span class="op">OP-2026-0093</span><div class="client">Inversiones Agro Norte</div></div><span class="tag blue">En pasarela</span><div class="amount">$21.800.000 <span class="caret">▼</span></div></div><div class="oc-body"><div class="kv"><b>Destino</b><span>Lote 4 — Dosquebradas</span></div><div class="kv"><b>Productos</b><span>ANTRACOL WP 70 X 400 · DUAL GOLD 960 EC X 20</span></div><div class="kv"><b>Oceanic</b><span class="tag blue">a59…f14</span></div><button class="btn primary select-order">→ Seleccionar este pedido</button></div></div>
+            <a class="more-link">Ver 6 pedidos más →</a>
+          </div>
+        </aside>
+        <section class="panel detail-panel" id="routeOrdersPanel" data-tour="tour-tabla-carga">
+  <header class="ro-head" aria-label="Resumen de ruta">
+    <div class="ro-head-l">
+      <div class="ro-title">PEDIDOS EN ESTA RUTA</div>
+      <div class="ro-sub">Ruta #12 · Zona Pereira · Camión 01 · NTQ-847</div>
+    </div>
+    <div class="ro-stops" aria-label="Progreso de paradas">
+      <div class="ro-stop active"><span class="ro-dot"></span><span class="ro-stop-label">Bodega</span></div>
+      <div class="ro-line"></div>
+      <div class="ro-stop"><span class="ro-dot"></span><span class="ro-stop-label">H. San Marcos</span></div>
+      <div class="ro-line"></div>
+      <div class="ro-stop"><span class="ro-dot"></span><span class="ro-stop-label">Lote 3</span></div>
+    </div>
+    </header>
+
+  <div class="ro-tablewrap">
+    <table class="ro-table" id="routeOrdersTable">
+      <thead>
+        <tr>
+          <th class="ro-stop-col">Stop</th>
+          <th>OP #</th>
+          <th>Cliente</th>
+          <th>Destino</th>
+          <th>Productos</th>
+          <th class="num">Total</th>
+          <th>Oceanic</th>
+          <th>Distancia · ETA</th>
+          
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="ro-row active" data-stop="1" data-op="OP-2026-0090">
+          <td class="ro-stop-col"><span class="ro-marker amber">1</span></td>
+          <td><a class="op-link" href="#">OP-2026-0090</a></td>
+          <td>Distribuidora Campos Verdes</td>
+          <td class="ro-dest"><span class="ro-dest-name">Bodega Central</span><span class="ro-dest-city">Pereira</span></td>
+          <td class="ro-prods">DUAL GOLD 960 EC X 20 × 8 L · AUDAX FS 600 X CC × 2.000 CC</td>
+          <td class="num ro-total">$5.670.000</td>
+          <td><span class="oc-chip">IZ-5391</span></td>
+          <td class="ro-eta">28 km · 9:45 am</td>
+        </tr>
+        <tr class="ro-row" data-stop="2" data-op="OP-2026-0092">
+          <td class="ro-stop-col"><span class="ro-marker blue">2</span></td>
+          <td><a class="op-link" href="#">OP-2026-0092</a></td>
+          <td>Coop. Agricultores del Eje</td>
+          <td class="ro-dest"><span class="ro-dest-name">Hacienda San Marcos</span><span class="ro-dest-city">Sta. Rosa de Cabal</span></td>
+          <td class="ro-prods">DUAL GOLD 960 EC X 20 × 10 L · ANTRACOL WP 70 X 400 × 20 g <span class="ro-more">+ 1 más</span></td>
+          <td class="num ro-total">$12.800.000</td>
+          <td><span class="oc-chip">IZ-5396</span></td>
+          <td class="ro-eta">41 km · 10:30 am</td>
+        </tr>
+        <tr class="ro-row" data-stop="3" data-op="OP-2026-0089">
+          <td class="ro-stop-col"><span class="ro-marker blue">3</span></td>
+          <td><a class="op-link" href="#">OP-2026-0089</a></td>
+          <td>Agropecuaria del Valle</td>
+          <td class="ro-dest"><span class="ro-dest-name">Lote 3</span><span class="ro-dest-city">Vereda El Bosque, Pereira</span></td>
+          <td class="ro-prods">DUAL GOLD 960 EC X 20 × 12 L · AUDAX FS 600 X CC × 500 CC <span class="ro-more">+ 2 más</span></td>
+          <td class="num ro-total">$8.920.000</td>
+          <td><span class="oc-chip">IZ-5388</span></td>
+          <td class="ro-eta">52 km · 11:15 am</td>
+        </tr>
+      </tbody>
+      <tfoot>
+        <tr class="ro-foot-row">
+          <td colspan="8"><div class="ro-foot">Total ruta: <b>$27.390.000</b> · ~60,5 km · <span id="roFootCount">0 / 3</span> entregados</div>
+          </td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</section>
+<div class="rt-return" id="rtReturn">
+  <div class="rt-return-row">
+    <span class="rt-return-hint">Al regresar el vehículo, registra el resultado de la ruta.</span>
+    <button type="button" class="btn primary" id="rtReturnBtn" data-tour="tour-registrar-retorno">Registrar retorno del camión →</button>
+  </div>
+  <div class="rt-panel" id="rtPanel" hidden>
+    <header class="rt-panel-head">
+      <div>
+        <h3>Confirmar entregas — Ruta #12 · Zona Pereira</h3>
+        <p class="rt-panel-sub">Todos los pedidos están marcados como entregados por defecto. Desmarca los que no pudieron ser entregados.</p>
+      </div>
+    </header>
+    <ul class="rt-checklist">
+      <li><label><input type="checkbox" checked data-op="OP-2026-0090"/><span><b>OP-2026-0090</b> · Distribuidora Campos Verdes · <span class="muted">Bodega Central, Pereira</span></span></label></li>
+      <li><label><input type="checkbox" checked data-op="OP-2026-0092"/><span><b>OP-2026-0092</b> · Coop. Agricultores del Eje · <span class="muted">H. San Marcos, Sta. Rosa</span></span></label></li>
+      <li><label><input type="checkbox" checked data-op="OP-2026-0089"/><span><b>OP-2026-0089</b> · Agropecuaria del Valle · <span class="muted">Lote 3 El Bosque, Pereira</span></span></label></li>
+    </ul>
+    <p class="rt-panel-note">Los pedidos desmarcados volverán al pool de pedidos pendientes para ser incluidos en una nueva ruta.</p>
+    <div class="rt-panel-actions">
+      <button type="button" class="btn" id="rtCancel">Cancelar</button>
+      <button type="button" class="btn primary" id="rtConfirm">Confirmar entregas</button>
+    </div>
+  </div>
+  <div class="rt-toast" id="rtToast" hidden>✓ <span id="rtToastMsg">3 pedidos marcados como entregados. Ruta #12 completada.</span></div>
+</div>
+      </div>
+    </section>
+    <section class="tab-panel" id="tab-cargues">
+<div class="tab-scroll cg2-wrap">
+
+  <!-- Toolbar: metric chips + filters + new ruta -->
+  <section class="cg2-toolbar" aria-label="Filtros y resumen de cargues">
+    <div class="cg2-chips">
+      <span class="cg2-chip cg2-chip--amber"><span class="cg2-chip-dot"></span>En construcción · <b>2</b></span>
+      <span class="cg2-chip cg2-chip--green"><span class="cg2-chip-dot cg2-live"></span>En ruta · <b>1</b></span>
+      <span class="cg2-chip cg2-chip--neutral">Valor planificado · <b>$116M</b></span>
+    </div>
+    <div class="cg2-toolbar-spacer"></div>
+    <div class="cg2-search">
+      <svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><circle cx="5" cy="5" r="3" stroke="currentColor" stroke-width="1.3"/><path d="M7.5 7.5L10 10" stroke="currentColor" stroke-linecap="round" stroke-width="1.3"/></svg>
+      <input class="field" placeholder="Buscar ruta, zona o vehículo…" type="text"/>
+    </div>
+    <select class="field cg2-select"><option>Vehículo ▾</option><option>Camión 01</option><option>Camión 02</option><option>Furgón 01</option></select>
+    <select class="field cg2-select"><option>Zona ▾</option><option>Pereira</option><option>Eje Cafetero</option><option>Armenia</option></select>
+    <button class="btn primary cg2-new" type="button">+ Nueva ruta</button>
+  </section>
+
+  <!-- Two columns: En construcción (48) | En ruta (52) -->
+  <section class="cg2-board" aria-label="Tablero de cargues">
+
+    <!-- LEFT COLUMN: EN CONSTRUCCIÓN -->
+    <div class="cg2-col cg2-col--draft">
+      <header class="cg2-col-head">
+        <span class="cg2-col-dot cg2-col-dot--amber"></span>
+        <span class="cg2-col-title">EN CONSTRUCCIÓN</span>
+        <span class="cg2-col-count">2</span>
+      </header>
+      <div class="cg2-col-body">
+
+        <!-- CARD 1: Ruta #12 -->
+        <article class="cg2-card" data-card="ruta-12">
+          <header class="cg2-card-head">
+            <div class="cg2-card-title">
+              <span class="cg2-route-id">RUTA #12</span>
+              <h4 class="cg2-route-name">Zona Pereira</h4>
+            </div>
+            <span class="status-badge neutral">En construcción</span>
+          </header>
+          <dl class="cg2-meta">
+            <div class="cg2-meta-row"><dt>Fecha</dt><dd>mié, 21 may 2026</dd></div>
+            <div class="cg2-meta-row"><dt>Vehículo</dt><dd><span class="cg2-truck-icon">🚛</span>Camión 01 <code>NTQ-847</code><span class="cg2-vehicle-dot cg2-vehicle-dot--green" title="Disponible"></span></dd></div>
+            <div class="cg2-meta-row"><dt>Pedidos</dt><dd><b>3 pedidos</b> · <b>$27.4M</b> total · <span class="muted">~64 km</span></dd></div>
+          </dl>
+          <div class="cg2-dest-chips">
+            <span class="cg2-dest-chip"><span class="cg2-pin"></span>Bodega Central, Pereira</span>
+            <span class="cg2-dest-chip"><span class="cg2-pin"></span>Hacienda San Marcos, Sta. Rosa</span>
+            <span class="cg2-dest-chip"><span class="cg2-pin"></span>Lote 3 El Bosque, Pereira</span>
+          </div>
+          <button class="cg2-toggle is-open" type="button" aria-expanded="true" data-toggle="ruta-12-pedidos">
+            <span class="cg2-toggle-text">Ver 3 pedidos de esta ruta</span>
+            <span class="cg2-toggle-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="cg2-pedidos-wrap is-open" id="ruta-12-pedidos">
+            <table class="cg2-pedidos">
+              <thead>
+                <tr><th class="cg2-stop">Stop</th><th>OP #</th><th>Cliente</th><th>Destino</th><th class="num">Total</th><th>Oceanic</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="cg2-stop"><span class="ro-marker amber">1</span></td><td><a class="op-link" href="#">OP-2026-0090</a></td><td>Distribuidora Campos Verdes</td><td>Bodega Central — Pereira</td><td class="num">$5.670.000</td><td><span class="oc-chip">IZ-5391</span></td></tr>
+                <tr><td class="cg2-stop"><span class="ro-marker blue">2</span></td><td><a class="op-link" href="#">OP-2026-0092</a></td><td>Coop. Agricultores del Eje</td><td>H. San Marcos — Sta. Rosa</td><td class="num">$12.800.000</td><td><span class="oc-chip">IZ-5396</span></td></tr>
+                <tr><td class="cg2-stop"><span class="ro-marker blue">3</span></td><td><a class="op-link" href="#">OP-2026-0089</a></td><td>Agropecuaria del Valle</td><td>Lote 3 — El Bosque, Pereira</td><td class="num">$8.920.000</td><td><span class="oc-chip">IZ-5388</span></td></tr>
+              </tbody>
+              <tfoot>
+                <tr><td colspan="6" class="cg2-pedidos-foot">Total: <b>$27.390.000</b></td></tr>
+              </tfoot>
+            </table>
+          </div>
+          <footer class="cg2-card-actions">
+            <button class="btn ghost" type="button">Editar</button>
+            <button class="btn ghost switch-map" type="button">Ver en mapa</button>
+            <button class="btn primary confirm-route" type="button">✓ Confirmar ruta</button>
+          </footer>
+        </article>
+
+        <!-- CARD 2: Ruta #14 -->
+        <article class="cg2-card" data-card="ruta-14">
+          <header class="cg2-card-head">
+            <div class="cg2-card-title">
+              <span class="cg2-route-id">RUTA #14</span>
+              <h4 class="cg2-route-name">Zona Armenia</h4>
+            </div>
+            <span class="status-badge amber">Sin vehículo</span>
+          </header>
+          <dl class="cg2-meta">
+            <div class="cg2-meta-row"><dt>Fecha</dt><dd>vie, 23 may 2026</dd></div>
+            <div class="cg2-meta-row"><dt>Vehículo</dt><dd><span class="cg2-vehicle-empty">— Pendiente de asignar</span></dd></div>
+            <div class="cg2-meta-row"><dt>Pedidos</dt><dd><b>5 pedidos</b> · <b>$41.2M</b> total · <span class="muted">~210 km</span></dd></div>
+          </dl>
+          <div class="cg2-dest-chips">
+            <span class="cg2-dest-chip"><span class="cg2-pin"></span>Armenia</span>
+            <span class="cg2-dest-chip"><span class="cg2-pin"></span>Calarcá</span>
+            <span class="cg2-dest-chip"><span class="cg2-pin"></span>Montenegro</span>
+          </div>
+          <button class="cg2-toggle" type="button" aria-expanded="false" data-toggle="ruta-14-pedidos">
+            <span class="cg2-toggle-text">Ver 5 pedidos de esta ruta</span>
+            <span class="cg2-toggle-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="cg2-pedidos-wrap" id="ruta-14-pedidos">
+            <table class="cg2-pedidos">
+              <thead>
+                <tr><th class="cg2-stop">Stop</th><th>OP #</th><th>Cliente</th><th>Destino</th><th class="num">Total</th><th>Oceanic</th></tr>
+              </thead>
+              <tbody>
+                <tr><td class="cg2-stop"><span class="ro-marker amber">1</span></td><td><a class="op-link" href="#">OP-2026-0103</a></td><td>Coop. Agro Quindío</td><td>Armenia — Centro</td><td class="num">$9.420.000</td><td><span class="oc-chip">IZ-5410</span></td></tr>
+                <tr><td class="cg2-stop"><span class="ro-marker blue">2</span></td><td><a class="op-link" href="#">OP-2026-0104</a></td><td>Inversiones del Café S.A.</td><td>Calarcá — La Bella</td><td class="num">$11.300.000</td><td><span class="oc-chip">IZ-5411</span></td></tr>
+                <tr><td class="cg2-stop"><span class="ro-marker blue">3</span></td><td><a class="op-link" href="#">OP-2026-0105</a></td><td>Hda. Los Cipreses</td><td>Montenegro — La Esmeralda</td><td class="num">$8.100.000</td><td><span class="oc-chip">IZ-5412</span></td></tr>
+                <tr><td class="cg2-stop"><span class="ro-marker blue">4</span></td><td><a class="op-link" href="#">OP-2026-0106</a></td><td>Distribuidora La Aurora</td><td>Armenia — La Patria</td><td class="num">$6.580.000</td><td><span class="oc-chip">IZ-5413</span></td></tr>
+                <tr><td class="cg2-stop"><span class="ro-marker blue">5</span></td><td><a class="op-link" href="#">OP-2026-0107</a></td><td>Agroservicios El Roble</td><td>Calarcá — La Cima</td><td class="num">$5.800.000</td><td><span class="oc-chip">IZ-5414</span></td></tr>
+              </tbody>
+              <tfoot>
+                <tr><td colspan="6" class="cg2-pedidos-foot">Total: <b>$41.200.000</b></td></tr>
+              </tfoot>
+            </table>
+          </div>
+          <footer class="cg2-card-actions">
+            <button class="btn ghost" type="button">Editar pedidos</button>
+            <button class="btn cg-warn" type="button">Asignar vehículo</button>
+          </footer>
+        </article>
+
+      </div>
+    </div>
+
+    <!-- RIGHT COLUMN: EN RUTA -->
+    <div class="cg2-col cg2-col--active">
+      <header class="cg2-col-head">
+        <span class="cg2-col-dot cg2-col-dot--green cg2-col-dot--pulse"></span>
+        <span class="cg2-col-title">EN RUTA</span>
+        <span class="cg2-col-count">1</span>
+        <span class="cg2-col-sub">Monitoreo activo</span>
+      </header>
+      <div class="cg2-col-body">
+
+        <article class="cg2-card cg2-card--live" data-card="ruta-11">
+          <header class="cg2-card-head">
+            <div class="cg2-card-title">
+              <span class="cg2-route-id">RUTA #11</span>
+              <h4 class="cg2-route-name">Zona Eje Cafetero</h4>
+            </div>
+            <span class="status-badge green cg2-status-live"><span class="cg2-live-pulse"></span>En ruta · 1h 31min</span>
+          </header>
+          <dl class="cg2-meta">
+            <div class="cg2-meta-row"><dt>Salida</dt><dd>hoy · 09:14 am</dd></div>
+            <div class="cg2-meta-row"><dt>Vehículo</dt><dd><span class="cg2-truck-icon">🚛</span>Camión 02 <code>NTQ-931</code><span class="cg2-vehicle-dot cg2-vehicle-dot--amber" title="En tránsito"></span></dd></div>
+            <div class="cg2-meta-row"><dt>Ubicación</dt><dd><span class="cg2-vehicle-empty">En camino a Manizales</span></dd></div>
+            <div class="cg2-meta-row"><dt>Recorrido</dt><dd><b>49 / 60,5 km</b></dd></div>
+          </dl>
+          <div class="cg2-pedidos-wrap is-open is-static">
+            <table class="cg2-pedidos cg2-pedidos--live" id="cg2LiveTable">
+              <thead>
+                <tr>
+                  <th class="cg2-stop">Stop</th>
+                  <th>OP #</th>
+                  <th>Cliente</th>
+                  <th>Destino</th>
+                  
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="cg2-live-row is-done">
+                  <td class="cg2-stop"><span class="ro-marker green">1</span></td>
+                  <td><a class="op-link" href="#">OP-2026-0099</a></td>
+                  <td>Inversiones Agro Norte</td>
+                  <td>Hacienda El Nogal, Chinchiná</td>
+                </tr>
+                <tr class="cg2-live-row is-done">
+                  <td class="cg2-stop"><span class="ro-marker green">2</span></td>
+                  <td><a class="op-link" href="#">OP-2026-0095</a></td>
+                  <td>Distribuidora La Palma</td>
+                  <td>Vereda El Carmelo, Manizales</td>
+                </tr>
+                <tr class="cg2-live-row" data-row="3">
+                  <td class="cg2-stop"><span class="ro-marker blue">3</span></td>
+                  <td><a class="op-link" href="#">OP-2026-0093</a></td>
+                  <td>Inversiones Agro Norte Ltda.</td>
+                  <td>Lote 4 — Dosquebradas</td>
+                </tr>
+                <tr class="cg2-live-row" data-row="4">
+                  <td class="cg2-stop"><span class="ro-marker blue">4</span></td>
+                  <td><a class="op-link" href="#">OP-2026-0086</a></td>
+                  <td>Coop. Agricultores del Eje</td>
+                  <td>Lote 2 — Armenia</td>
+                </tr>
+              </tbody>
+              <tfoot>
+                <tr><td colspan="5" class="cg2-pedidos-foot">$32.4M total · 4 pedidos en ruta</td></tr>
+              </tfoot>
+            </table>
+          </div>
+          <footer class="cg2-card-actions cg2-card-actions--row">
+            <button class="btn ghost" type="button">Ver detalle completo</button>
+            <button class="btn ghost switch-map" type="button">Ver en mapa</button>
+          </footer>
+          <div class="cg2-return">
+            <button type="button" class="btn primary cg2-return-btn" id="cg2ReturnBtn">Registrar retorno del camión</button>
+            <p class="cg2-return-hint">Usa este botón cuando el camión regrese a la planta</p>
+          </div>
+          <div class="rt-panel cg2-rt-panel" id="cg2RtPanel" hidden>
+            <header class="rt-panel-head">
+              <div>
+                <h3>Confirmar entregas — Ruta #11 · Zona Eje Cafetero</h3>
+                <p class="rt-panel-sub">Todos los pedidos están marcados como entregados por defecto. Desmarca los que no pudieron ser entregados.</p>
+              </div>
+            </header>
+            <ul class="rt-checklist">
+              <li><label><input type="checkbox" checked data-op="OP-2026-0099"/><span><b>OP-2026-0099</b> · Inversiones Agro Norte · <span class="muted">H. El Nogal, Chinchiná</span></span></label></li>
+              <li><label><input type="checkbox" checked data-op="OP-2026-0095"/><span><b>OP-2026-0095</b> · Distribuidora La Palma · <span class="muted">Vereda El Carmelo, Manizales</span></span></label></li>
+              <li><label><input type="checkbox" checked data-op="OP-2026-0093"/><span><b>OP-2026-0093</b> · Inversiones Agro Norte Ltda. · <span class="muted">Lote 4, Dosquebradas</span></span></label></li>
+              <li><label><input type="checkbox" checked data-op="OP-2026-0086"/><span><b>OP-2026-0086</b> · Coop. Agricultores del Eje · <span class="muted">Lote 2, Armenia</span></span></label></li>
+            </ul>
+            <p class="rt-panel-note">Los pedidos desmarcados volverán al pool de pedidos pendientes para ser incluidos en una nueva ruta.</p>
+            <div class="rt-panel-actions">
+              <button type="button" class="btn" id="cg2RtCancel">Cancelar</button>
+              <button type="button" class="btn primary" id="cg2RtConfirm">Confirmar entregas</button>
+            </div>
+          </div>
+          <div class="rt-toast" id="cg2Toast" hidden>✓ <span id="cg2ToastMsg">4 pedidos marcados como entregados. Ruta #11 completada.</span></div>
+        </article>
+
+      </div>
+    </div>
+
+  </section>
+</div>
+</section>
+    <section class="tab-panel" id="tab-history">
+      <div class="tab-scroll">
+        <div class="metric-row"><div class="kpi blue"><div><b>Rutas completadas mes</b><div class="sub">Mayo 2026</div></div><div class="value">18</div></div><div class="kpi green"><div><b>Pedidos entregados</b><div class="sub">67 de 71</div></div><div class="value">67</div></div><div class="kpi blue"><div><b>Valor despachado</b><div class="sub">mayo 2026</div></div><div class="value">$284.3M</div></div></div>
+        <div class="filters"><input class="field" value="01 may 2026"><span>→</span><input class="field" value="21 may 2026"><select class="field"><option>Vehículo</option></select><select class="field"><option>Estado entrega</option></select><span style="margin-left:auto"></span><button class="btn ghost">Exportar CSV</button></div>
+        <div class="tablewrap"><table class="table"><thead><tr><th>Ruta #</th><th>Fecha</th><th>Vehículo</th><th>Pedidos</th><th>Entregados</th><th>No entregados</th><th class="num">Valor total</th><th>Duración</th><th>Estado</th></tr></thead><tbody id="historyBody">
+          <tr class="hist-row"><td><b>Ruta #10</b></td><td>20 may</td><td>Camión 01 NTQ-847</td><td>4 pedidos</td><td><span class="tag green">4/4 Completo</span></td><td>0</td><td class="num"><b>$32.400.000</b></td><td>3h 45min</td><td><span class="tag green">Completada</span></td></tr><tr class="hist-detail"><td colspan="9"><div class="hist-orders"><span class="chip">OP-2026-0085</span><span class="chip">OP-2026-0086</span><span class="chip">OP-2026-0087</span><span class="chip">OP-2026-0088</span></div></td></tr>
+          <tr class="hist-row"><td><b>Ruta #09</b></td><td>19 may</td><td>Camión 02</td><td>3 pedidos</td><td>2/3</td><td><span class="tag amber">1</span></td><td class="num"><b>$18.900.000</b></td><td>2h 20min</td><td><span class="tag amber">Parcial — 1 sin entregar</span></td></tr><tr class="hist-detail"><td colspan="9"><div class="hist-orders"><span class="chip">OP-2026-0082</span><span class="chip">OP-2026-0083</span><span class="chip amber">OP-2026-0084 · no entregado</span></div></td></tr>
+          <tr class="hist-row"><td><b>Ruta #08</b></td><td>18 may</td><td>Furgón 01</td><td>2 pedidos</td><td><span class="tag green">2/2 Completo</span></td><td>0</td><td class="num"><b>$12.100.000</b></td><td>1h 50min</td><td><span class="tag green">Completada</span></td></tr><tr class="hist-detail"><td colspan="9"><div class="hist-orders"><span class="chip">OP-2026-0080</span><span class="chip">OP-2026-0081</span></div></td></tr>
+          <tr class="hist-row"><td><b>Ruta #07</b></td><td>17 may</td><td>Camión 01</td><td>5 pedidos</td><td><span class="tag green">5/5</span></td><td>0</td><td class="num"><b>$48.200.000</b></td><td>4h 10min</td><td><span class="tag green">Completada</span></td></tr><tr class="hist-detail"><td colspan="9"><div class="hist-orders"><span class="chip">OP-2026-0075</span><span class="chip">OP-2026-0076</span><span class="chip">OP-2026-0077</span><span class="chip">OP-2026-0078</span><span class="chip">OP-2026-0079</span></div></td></tr>
+          <tr class="hist-row"><td><b>Ruta #06</b></td><td>16 may</td><td>Camión 02</td><td>3 pedidos</td><td><span class="tag green">3/3</span></td><td>0</td><td class="num"><b>$21.300.000</b></td><td>2h 55min</td><td><span class="tag green">Completada</span></td></tr><tr class="hist-detail"><td colspan="9"><div class="hist-orders"><span class="chip">OP-2026-0072</span><span class="chip">OP-2026-0073</span><span class="chip">OP-2026-0074</span></div></td></tr>
+          <tr class="hist-row"><td><b>Ruta #05</b></td><td>15 may</td><td>Furgón 01</td><td>2 pedidos</td><td>1/2</td><td><span class="tag amber">1</span></td><td class="num"><b>$9.800.000</b></td><td>1h 30min</td><td><span class="tag amber">Parcial</span></td></tr><tr class="hist-detail"><td colspan="9"><div class="hist-orders"><span class="chip">OP-2026-0070</span><span class="chip amber">OP-2026-0071 · no entregado</span></div></td></tr>
+        </tbody></table></div><div class="footer" style="height:28px;margin-top:8px">18 rutas completadas · Página 1 de 2</div>
+      </div>
+    </section>
+  </div>
+  <div class="footer">Despacho · 11 pedidos pendientes · 1 ruta activa<span style="margin-left:auto">Agroventas v1.0 · Producción · insumos-norte</span></div>
+</main>
+</div></div>
+
+<script>
+const orders={
+ 'OP-2026-0090':{stop:1,title:'OP-2026-0090 · Distribuidora Campos Verdes',sub:'NIT 901.567.890 · Bodega Central, Pereira',products:[['DUAL GOLD 960 EC X 20','8 LITROS'],['AUDAX FS 600 X CC','2.000 CC']],total:'$5.670.000 · IVA incluido · Oceanic IZ-5391',route:['Stop 1 de 3 en la ruta actual','28 km desde origen','9:45 am','REM-2026-0188']},
+ 'OP-2026-0092':{stop:2,title:'OP-2026-0092 · Coop. Agricultores del Eje',sub:'NIT 900.221.445 · Hacienda San Marcos, Santa Rosa de Cabal',products:[['ANTRACOL WP 70 X 400','20 KILOS'],['COSMO-OIL EO X 200','4 LITROS']],total:'$12.800.000 · IVA incluido · Oceanic IZ-5396',route:['Stop 2 de 3 en la ruta actual','49 km desde origen','10:35 am','REM-2026-0189']},
+ 'OP-2026-0089':{stop:3,title:'OP-2026-0089 · Agropecuaria del Valle',sub:'NIT 890.317.016 · Lote 3 El Bosque, Dosquebradas',products:[['DUAL GOLD 960 EC X 20','3 LITROS'],['COSMO R 14-8-19 X 12','2 KILOGRAMOS']],total:'$8.920.000 · IVA incluido · Oceanic IZ-5388',route:['Stop 3 de 3 en la ruta actual','60,5 km desde origen','11:20 am','REM-2026-0190']},
+ 'OP-2026-0086':{stop:2,title:'OP-2026-0086 · Coop. Agricultores del Eje',sub:'NIT 900.221.445 · Lote 2, Armenia',products:[['AUDAX FS 600 X CC','900 CC'],['COSMO-OIL EO X 200','1 LITRO']],total:'$3.890.000 · IVA incluido · Oceanic IZ-5380',route:['Stop sugerido · fuera de ruta actual','74 km estimados','12:10 pm','REM-2026-0191']},
+ 'OP-2026-0093':{stop:3,title:'OP-2026-0093 · Inversiones Agro Norte',sub:'NIT 901.112.004 · Lote 4, Dosquebradas',products:[['ANTRACOL WP 70 X 400','15 KILOS'],['DUAL GOLD 960 EC X 20','6 LITROS']],total:'$21.800.000 · En pasarela Oceanic a59…f14',route:['Stop sugerido · validación pendiente','58 km estimados','11:05 am','REM pendiente']}
+};
+function renderDetail(id){const o=orders[id];const active=o.stop;document.querySelectorAll('.map-marker[data-marker]').forEach(m=>m.classList.toggle('selected',m.dataset.marker===id));let prods=o.products.map(p=>`<div class="product-line"><b>${p[0]}</b><span class="dots"></span><span>${p[1]}</span></div>`).join('');let steps=['Bodega','H. San Marcos','Lote 3'].map((label,i)=>`<div class="pstep ${i+1===active?'active':''}"><span class="pdot">${i+1===active?'●':'○'}</span><span>${label}</span></div>`).join('');var __dp=document.getElementById('detailPanel');if(__dp)__dp.innerHTML=`<div class="detail-col"><div class="detail-title">${o.title}</div><div class="sub">${o.sub}</div><div style="margin-top:7px">${prods}</div><div class="total-line">${o.total}</div></div><div class="detail-col"><div class="detail-title">Ruta y cargue</div><div class="sub">Planificación simulada del despacho</div><div class="progress">${steps}</div><div class="data-row"><b>Stop</b><span>${o.route[0]}</span></div><div class="data-row"><b>Distancia</b><span>${o.route[1]}</span></div><div class="data-row"><b>ETA</b><span>${o.route[2]}</span></div><div class="data-row"><b>Remisión</b><span>${o.route[3]}</span></div></div><div class="detail-col"><div class="action-stack"><button class="btn primary">Confirmar entrega</button><button class="btn danger">Pedido no entregado</button><a class="btn ghost" href="#">Ver orden completa →</a></div></div>`}
+function expandOrder(card){document.querySelectorAll('.order-card').forEach(c=>{c.classList.remove('expanded','selected');let ca=c.querySelector('.caret'); if(ca) ca.textContent='▼'});card.classList.add('expanded','selected');let ca=card.querySelector('.caret'); if(ca) ca.textContent='▲'}
+document.querySelectorAll('.order-card').forEach(card=>{card.addEventListener('click',e=>{if(e.target.closest('.select-order'))return;expandOrder(card)});card.querySelector('.select-order')?.addEventListener('click',e=>{e.stopPropagation();expandOrder(card);renderDetail(card.dataset.order)})});
+(function(){var dp=document.getElementById('detailPanel');if(dp)renderDetail('OP-2026-0090');})();
+document.querySelectorAll('.tab-btn').forEach(btn=>btn.addEventListener('click',()=>switchTab(btn.dataset.tab)));
+function switchTab(id){document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active',b.dataset.tab===id));document.querySelectorAll('.tab-panel').forEach(p=>p.classList.toggle('active',p.id===id))}
+document.querySelectorAll('.switch-map').forEach(b=>b.addEventListener('click',()=>{switchTab('tab-map');var dp=document.getElementById('detailPanel');if(dp)renderDetail('OP-2026-0090');}));
+document.querySelectorAll('.confirm-route').forEach(b=>b.addEventListener('click',()=>{b.textContent='Ruta confirmada';b.classList.add('confirm-ok');setTimeout(()=>{b.textContent='Confirmar ruta';b.classList.remove('confirm-ok')},1200)}));
+document.querySelectorAll('.hist-row').forEach(row=>row.addEventListener('click',()=>{row.nextElementSibling?.classList.toggle('open')}));
+
+/* Mapa de ruta — Row 1 [Entregado] static prototype interaction */
+(function(){
+  var btn = document.querySelector('.ro-row[data-op="OP-2026-0090"] .ro-deliver');
+  if (!btn) return;
+  btn.addEventListener('click', function(){
+    var row = btn.closest('.ro-row');
+    var status = row.querySelector('.ro-status');
+    if (status){
+      status.textContent = 'Entregado';
+      status.classList.remove('neutral');
+      status.classList.add('delivered');
+    }
+    row.querySelectorAll('.ro-actions .btn').forEach(function(b){ b.setAttribute('disabled','disabled'); b.style.pointerEvents='none'; });
+    var fill = document.getElementById('roProgressFill');
+    if (fill) fill.style.width = '33%';
+    var txt = document.getElementById('roProgressText');
+    if (txt) txt.textContent = '1 de 3 entregados';
+    var foot = document.getElementById('roFootCount');
+    if (foot) foot.textContent = '1 / 3';
+    /* Lift the active-row tint once the stop is delivered */
+    row.classList.remove('active');
+  });
+})();
+
+
+/* Cargues V2 — toggle pedidos lists + live deliver actions */
+(function(){
+  document.querySelectorAll('.cg2-toggle').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var id = btn.getAttribute('data-toggle');
+      var pane = document.getElementById(id);
+      if (!pane) return;
+      var open = pane.classList.toggle('is-open');
+      btn.classList.toggle('is-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+  });
+
+  // En ruta — deliver buttons on row 3 / 4
+  var live = document.getElementById('cg2LiveTable');
+  if (!live) return;
+  var doneCount = 2; // start
+  var total = 4;
+  function refreshProgress(){
+    var pct = Math.round(doneCount * 100 / total);
+    var fill = document.getElementById('cg2ProgressFill');
+    if (fill) fill.style.width = pct + '%';
+    var lbl = document.getElementById('cg2ProgressCount');
+    if (lbl) lbl.textContent = doneCount + ' de ' + total + ' completadas';
+    var foot = document.getElementById('cg2DoneText');
+    if (foot) foot.textContent = doneCount + ' entregados · ' + (total - doneCount) + ' pendientes';
+  }
+  live.querySelectorAll('.cg2-deliver').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var row = btn.closest('tr');
+      if (!row || row.classList.contains('is-done')) return;
+      // upgrade pill
+      var pill = row.querySelector('.cg2-status');
+      if (pill){
+        pill.textContent = '✓ Entregado';
+        pill.classList.remove('neutral');
+        pill.classList.add('green');
+      }
+      // upgrade stop marker → green
+      var marker = row.querySelector('.ro-marker');
+      if (marker){
+        marker.classList.remove('blue','amber');
+        marker.classList.add('green');
+      }
+      // remove action buttons
+      var cell = row.querySelector('.cg2-act-cell');
+      if (cell) cell.innerHTML = '<span class="cg2-act-dash">—</span>';
+      row.classList.add('is-done');
+      doneCount++;
+      refreshProgress();
+    });
+  });
+})();
+
+
+/* Return-to-plant flow */
+(function(){
+  // Mapa de ruta bottom panel
+  var rtBtn = document.getElementById('rtReturnBtn');
+  var rtPanel = document.getElementById('rtPanel');
+  var rtCancel = document.getElementById('rtCancel');
+  var rtConfirm = document.getElementById('rtConfirm');
+  var rtToast = document.getElementById('rtToast');
+  var rtToastMsg = document.getElementById('rtToastMsg');
+  if (rtBtn && rtPanel){
+    rtBtn.addEventListener('click', function(){
+      rtPanel.hidden = false;
+      rtBtn.scrollIntoView && false; // no-op (we don't want side effects)
+    });
+  }
+  if (rtCancel) rtCancel.addEventListener('click', function(){ rtPanel.hidden = true; });
+  if (rtConfirm) rtConfirm.addEventListener('click', function(){
+    var checks = rtPanel.querySelectorAll('input[type=checkbox]');
+    var ok = 0, fail = 0;
+    checks.forEach(function(c){ if(c.checked) ok++; else fail++; });
+    rtPanel.hidden = true;
+    rtToast.hidden = false;
+    rtToastMsg.textContent = ok + ' pedidos marcados como entregados.' + (fail ? ' ' + fail + ' devueltos al pool.' : '') + ' Ruta #12 completada.';
+    rtBtn.disabled = true;
+    rtBtn.textContent = 'Ruta completada';
+  });
+
+  // En ruta card (Cargues programados)
+  var cgBtn = document.getElementById('cg2ReturnBtn');
+  var cgPanel = document.getElementById('cg2RtPanel');
+  var cgCancel = document.getElementById('cg2RtCancel');
+  var cgConfirm = document.getElementById('cg2RtConfirm');
+  var cgToast = document.getElementById('cg2Toast');
+  var cgToastMsg = document.getElementById('cg2ToastMsg');
+  if (cgBtn && cgPanel){
+    cgBtn.addEventListener('click', function(){ cgPanel.hidden = false; });
+  }
+  if (cgCancel) cgCancel.addEventListener('click', function(){ cgPanel.hidden = true; });
+  if (cgConfirm) cgConfirm.addEventListener('click', function(){
+    var checks = cgPanel.querySelectorAll('input[type=checkbox]');
+    var ok = 0, fail = 0;
+    checks.forEach(function(c){ if(c.checked) ok++; else fail++; });
+    cgPanel.hidden = true;
+    cgToast.hidden = false;
+    cgToastMsg.textContent = ok + ' pedidos marcados como entregados.' + (fail ? ' ' + fail + ' devueltos al pool.' : '') + ' Ruta #11 completada.';
+    // Move card to completed state
+    var card = cgBtn.closest('.cg2-card');
+    if (card){
+      card.classList.add('is-completed');
+      cgBtn.disabled = true;
+      cgBtn.textContent = 'Ruta completada';
+    }
+    // Update the "En ruta · 1" count chip on the toolbar to 0
+    var chips = document.querySelectorAll('.cg2-chip--green b');
+    if (chips[0]) chips[0].textContent = '0';
+    // Update column count
+    var liveCount = document.querySelector('.cg2-col--active .cg2-col-count');
+    if (liveCount) liveCount.textContent = '0';
+  });
+})();
+
+
+/* Premium button label gradient — wrap text nodes in .btn-label spans */
+(function(){
+  function wrapBtnText(btn){
+    if (!btn || btn.dataset._lbl === '1') return;
+    if (btn.classList.contains('icon') && btn.children.length && !btn.textContent.replace(/\s/g,'').length) return;
+    var nodes = Array.prototype.slice.call(btn.childNodes);
+    for (var i=0; i<nodes.length; i++){
+      var n = nodes[i];
+      if (n.nodeType === 3 && n.textContent.trim().length){
+        var span = document.createElement('span');
+        span.className = 'btn-label';
+        span.textContent = n.textContent;
+        n.parentNode.replaceChild(span, n);
+      }
+    }
+    btn.dataset._lbl = '1';
+  }
+  function pass(root){
+    (root || document).querySelectorAll('.btn').forEach(wrapBtnText);
+  }
+  if (document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded', function(){ pass(); });
+  } else { pass(); }
+  /* Re-run on dynamic insertions (toasts, panels, etc.) */
+  var mo = new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      m.addedNodes.forEach(function(n){
+        if (n.nodeType !== 1) return;
+        if (n.matches && n.matches('.btn')) wrapBtnText(n);
+        if (n.querySelectorAll) pass(n);
+      });
+    });
+  });
+  mo.observe(document.body, {childList:true, subtree:true});
+})();
+
+</script>
+<script src="tour.js"></script>
+</body>
+</html>

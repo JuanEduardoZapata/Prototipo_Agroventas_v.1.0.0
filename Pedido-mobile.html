@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="theme-color" content="#15171c"/>
+<title>Agroventas — Nueva Orden (móvil)</title>
+<style>
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;height:100%;overflow:hidden;}
+:root{
+  --font:"Segoe UI",Tahoma,Arial,sans-serif;
+  --mono:Consolas,"Courier New",monospace;
+  --ink:#1b2230;--muted:#6c7480;--dim:#98a1ac;
+  --blue:#1e6fb7;--blue2:#6bacd9;
+  --green:#5e9b2d;--amber:#c98a17;--red:#b03725;--purple:#6f43a4;
+  --line:#a4adb8;--line2:#bac3cd;--line-soft:#cdd5dd;--line-divider:#e7ebf0;
+  --shell-bg-1:#191c22;--shell-bg-2:#13161c;--shell-bg-3:#15191f;
+}
+body{
+  font:13px/1.4 var(--font);color:var(--ink);
+  background:#dce0e5;
+  -webkit-font-smoothing:antialiased;text-rendering:geometricPrecision;
+  overscroll-behavior:none;
+}
+
+/* ─────────────── App shell ─────────────── */
+.m-app{
+  display:flex;flex-direction:column;
+  height:100vh;height:100dvh;
+  background:#dce0e5;
+  position:relative;overflow:hidden;
+}
+
+/* ─────────────── Header ─────────────── */
+.m-header{
+  flex:0 0 auto;
+  height:48px;
+  display:flex;align-items:center;gap:8px;
+  padding:0 8px 0 4px;
+  background:linear-gradient(180deg,var(--shell-bg-1) 0%,var(--shell-bg-2) 100%);
+  color:#e6e9ef;
+  border-bottom:1px solid #000;
+  box-shadow:0 1px 0 #000,0 2px 6px rgba(0,0,0,.32);
+  position:relative;z-index:5;
+}
+.m-burger{
+  width:42px;height:40px;flex:0 0 42px;
+  border:0;background:transparent;color:#e6e9ef;
+  display:inline-grid;place-items:center;
+  cursor:default;font-size:22px;line-height:1;
+}
+.m-burger:active{background:rgba(255,255,255,.06);}
+.m-header .page-crumbs{
+  flex:1;min-width:0;
+  display:flex;align-items:center;gap:6px;
+  font-size:12.5px;color:#b6bcc6;
+  overflow:hidden;white-space:nowrap;
+}
+.m-header .page-crumbs .okmark{color:#9fd06b;font-size:11px;}
+.m-header .page-crumbs .sep{color:#3d434c;font-size:13px;}
+.m-header .page-crumbs .crumb{color:#9099a6;}
+.m-header .page-crumbs .here{color:#f3f5f9;font-weight:700;text-shadow:0 -1px #000;overflow:hidden;text-overflow:ellipsis;}
+.m-header-actions{display:flex;align-items:center;gap:6px;flex:0 0 auto;}
+.m-header-actions .icon-btn{
+  width:36px;height:36px;border-radius:8px;border:1px solid rgba(255,255,255,.10);
+  background:linear-gradient(180deg,#23272f,#0e1116);color:#e6e9ef;
+  display:inline-grid;place-items:center;position:relative;cursor:default;
+}
+.m-header-actions .icon-btn .dot-alert{
+  position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;
+  background:linear-gradient(135deg,#df6f5f,#bb3725);
+  border:1px solid #6c1008;box-shadow:0 0 5px rgba(192,48,32,.7);
+}
+.m-header-actions .av-mini{
+  width:34px;height:34px;border-radius:50%;
+  display:inline-grid;place-items:center;
+  font:800 12.5px var(--font);color:#fff;
+  background:linear-gradient(180deg,#5fa1d5 0%,#357fc2 38%,#1e6fb7 62%,#185da0 78%,#0d3e75 100%);
+  border:1px solid #0d4376;
+  box-shadow:0 1px rgba(255,255,255,.25) inset;
+}
+
+/* ─────────────── Sidebar (off-canvas) ─────────────── */
+.m-app .side{
+  position:fixed;left:0;top:0;bottom:0;width:280px;height:100vh;height:100dvh;
+  z-index:120;overflow:hidden;
+  transform:translateX(-100%);transition:transform .25s ease;
+  border-right:1px solid #000;box-shadow:1px 0 0 #000,8px 0 24px rgba(0,0,0,.45);
+}
+.m-app.is-open .side{transform:translateX(0);}
+.m-overlay{
+  position:fixed;inset:0;background:rgba(0,0,0,.55);
+  opacity:0;pointer-events:none;transition:opacity .25s ease;z-index:110;
+}
+.m-app.is-open .m-overlay{opacity:1;pointer-events:auto;}
+
+/* Sidebar styles (lifted from the shared shell, kept mobile-safe) */
+.side{
+  display:flex;flex-direction:column;
+  background:linear-gradient(180deg,var(--shell-bg-1) 0%,var(--shell-bg-2) 48%,var(--shell-bg-3) 100%);
+  color:#b6bcc6;border-right:1px solid #000;
+}
+.ws{
+  display:flex;align-items:center;gap:7px;
+  padding:8px 10px;margin:10px 10px 5px;
+  background:linear-gradient(180deg,#1a2230 0%,#121a25 52%,#0b1017 100%);
+  border:1px solid #000;
+  box-shadow:0 0 0 1px #2a2f37 inset,0 1px rgba(255,255,255,.075) inset,0 2px 7px rgba(0,0,0,.28);
+}
+.ws-logo{width:28px;height:28px;flex:0 0 28px;}
+.ws-copy{min-width:0;line-height:1.1;}
+.ws-n{font-size:13px;font-weight:700;color:#e4e8f4;}
+.ws-e{font-size:9px;color:#7f8b98;text-transform:uppercase;letter-spacing:.4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ws-chev{margin-left:auto;color:#3a4252;flex:0 0 auto;}
+.side-search{
+  height:32px;margin:0 10px 5px;padding:0 10px;
+  display:flex;align-items:center;gap:7px;
+  background:#06080b;border:1px solid #000;
+  color:#5e6671;font-size:12.5px;
+}
+.kbd{margin-left:auto;font-size:10px;color:#5d6470;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.07);padding:1px 5px;}
+.side-scroll{flex:1;overflow:hidden auto;padding-bottom:10px;-webkit-overflow-scrolling:touch;}
+.side-scroll::-webkit-scrollbar{width:3px;}
+.side-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.08);}
+.ss{display:flex;align-items:center;margin:8px 10px 2px;padding:5px 4px 4px;border-bottom:1px solid #262b33;}
+.ss span{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:#5a626d;font-weight:800;}
+.navlist{list-style:none;margin:0;padding:0 6px;}
+.nav,a.nav{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 10px;color:#b6bcc6;font-size:13px;text-decoration:none;
+  border-left:2px solid transparent;
+}
+.nav svg,a.nav svg{width:15px;height:15px;flex:0 0 15px;color:#525a66;}
+.nav.active,a.nav.active{
+  background:linear-gradient(90deg,rgba(94,155,45,.22) 0%,rgba(94,155,45,.10) 60%,rgba(94,155,45,.02) 100%);
+  color:#f1f4f8;font-weight:600;border-left-color:#5e9b2d;
+}
+.nav.active svg,a.nav.active svg{color:#a8d878;}
+.pill{margin-left:auto;background:linear-gradient(180deg,rgba(159,202,104,.22),rgba(94,155,45,.13));border:1px solid rgba(94,155,45,.36);color:#a8d878;font-size:10px;font-weight:700;padding:1px 7px;letter-spacing:.2px;}
+.cnt{margin-left:auto;color:#5a626d;font-size:11px;font-variant-numeric:tabular-nums;}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#67b34c;box-shadow:0 0 5px rgba(103,179,76,.8);margin-left:auto;}
+.beta-tag{margin-left:auto;font-size:9.5px;font-weight:700;background:linear-gradient(rgba(111,67,164,.28),rgba(111,67,164,.10));border:1px solid rgba(111,67,164,.45);color:#c3a2e6;padding:0 5px;height:16px;display:inline-grid;place-items:center;letter-spacing:.3px;}
+.pin{display:flex;align-items:center;gap:10px;padding:7px 10px;color:#b6bcc6;font-size:12.5px;}
+.sw{width:9px;height:9px;flex:0 0 9px;border:1px solid rgba(0,0,0,.3);}
+.pmeta{margin-left:auto;color:#5a626d;font-size:11px;font-variant-numeric:tabular-nums;}
+.side-sep{height:1px;background:linear-gradient(90deg,transparent,#262b33 20%,#262b33 80%,transparent);margin:4px 10px;}
+.side-foot{border-top:1px solid #000;box-shadow:0 -1px 0 #000;}
+.info-card{padding:12px 12px 14px;background:linear-gradient(180deg,#10131a,#0a0c10);}
+.info-top{display:flex;align-items:center;gap:9px;}
+.info-mark{
+  width:24px;height:24px;flex:0 0 24px;display:grid;place-items:center;
+  background:linear-gradient(#1c2a1c,#0f1c0f);
+  border:1px solid #1f3a1c;color:#9fd06b;
+}
+.info-title{color:#e6e9ef;font-size:13px;font-weight:700;}
+.info-sub{color:#7f8b98;font-size:10.5px;margin-top:2px;}
+.info-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin-top:10px;}
+.info-stat{padding:6px 6px 5px;border:1px solid #1e232a;background:linear-gradient(180deg,#10141b,#0b0e14);}
+.info-stat small{display:block;color:#626a76;font-size:9px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px;}
+.info-stat b{color:#d5dbe4;font-size:12px;font-weight:700;}
+.info-note{margin-top:9px;display:flex;align-items:center;gap:6px;color:#7f8b98;font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.info-dot{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#bdef9a,#6dbb37);box-shadow:0 0 0 1px #1a3810,0 0 7px rgba(90,180,60,.75);}
+
+/* ─────────────── Body (light, scrolls) ─────────────── */
+.m-body{
+  flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:10px;display:flex;flex-direction:column;gap:10px;
+  background:#dce0e5;
+}
+
+/* Cards (panels) */
+.m-card{
+  background:#fff;border:1px solid var(--line);
+  box-shadow:0 1px 3px rgba(20,28,38,.10);
+}
+.m-card-head{
+  padding:11px 13px 9px;
+  background:linear-gradient(180deg,#f7f9fb 0%,#edf1f4 100%);
+  border-bottom:1px solid var(--line2);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.m-card-head h3{margin:0;font:800 14px var(--font);color:#141b25;letter-spacing:.01em;}
+.m-card-head .sub{font:600 11px var(--font);color:#6c7480;margin-top:2px;}
+.m-card-body{padding:11px 12px;}
+
+/* Form labels & fields */
+.m-label{
+  font:800 10px var(--font);text-transform:uppercase;letter-spacing:.1em;
+  color:#6c7480;margin-bottom:6px;
+}
+.m-field-group{display:flex;flex-direction:column;gap:14px;}
+.m-input,
+.m-select,
+.m-textarea{
+  width:100%;height:38px;padding:0 12px;font:14px var(--font);color:#1c2028;
+  background:#fff;border:1px solid var(--line2);
+  outline:none;border-radius:0;
+  box-shadow:0 0 0 1px #d7dde4 inset,inset 0 1px 2px rgba(0,0,0,.05);
+}
+.m-textarea{height:74px;padding:8px 12px;resize:none;}
+.m-select{
+  appearance:none;-webkit-appearance:none;background:#fff;
+  background-image:url("data:image/svg+xml,%3Csvg width='10' height='6' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%236c7480' stroke-width='1.5' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 10px center;padding-right:30px;
+}
+.m-field-hint{font-size:11px;color:#6c7480;margin-top:6px;}
+
+/* Client chip (matches desktop ccip in DS-soft blue) */
+.m-ccip{
+  display:inline-flex;align-items:center;gap:6px;
+  height:38px;padding:0 12px;
+  background:#eaf0f5;border:1px solid #b1bfcd;color:#37496b;
+  font-size:13px;font-weight:600;width:100%;
+  overflow:hidden;
+}
+.m-ccip b{font-weight:800;}
+.m-ccip .sep{color:#7a8aa0;margin:0 2px;}
+.m-ccip .cx{margin-left:auto;color:#4070a8;font-size:18px;line-height:1;}
+.m-ccip svg{flex:0 0 14px;}
+
+/* Date row */
+.m-date-row{display:flex;gap:6px;align-items:stretch;}
+.m-date-row .m-input{flex:1;}
+.m-date-btn{
+  width:42px;height:38px;border:1px solid var(--line2);background:#fff;
+  display:inline-grid;place-items:center;color:#3d4450;
+  box-shadow:0 0 0 1px #d7dde4 inset;
+}
+
+/* Products section */
+.m-prod-head-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  height:22px;padding:0 8px;
+  background:#eaf0f5;border:1px solid #b1bfcd;color:#37496b;
+  font:700 11px var(--font);
+}
+.m-prod-head-badge .dot{width:6px;height:6px;border-radius:50%;background:currentColor;}
+
+.m-prod-toolbar{display:flex;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line-divider);background:#fff;}
+.m-prod-toolbar .m-input{flex:1;height:32px;font-size:12.5px;}
+.m-prod-toolbar .fchip{
+  height:32px;padding:0 10px;display:inline-flex;align-items:center;
+  font:700 11px var(--font);color:#3d4450;
+  background:linear-gradient(180deg,#ffffff,#e7ebef);
+  border:1px solid var(--line2);
+}
+.m-prod-toolbar .fchip.icon{width:34px;justify-content:center;padding:0;font-size:14px;}
+
+.m-prod-list{display:flex;flex-direction:column;}
+.m-prod-row{
+  padding:11px 12px;border-bottom:1px solid var(--line-divider);
+  cursor:default;
+}
+.m-prod-row:last-child{border-bottom:0;}
+.m-prod-row-head{
+  display:flex;align-items:flex-start;gap:10px;
+}
+.m-prod-row-main{flex:1;min-width:0;}
+.m-prod-name{font:800 13px var(--font);color:#141b25;display:block;line-height:1.25;}
+.m-prod-meta{font:700 11px var(--mono);color:#7b8794;display:block;margin-top:3px;}
+.m-prod-row-right{display:flex;align-items:center;gap:6px;flex:0 0 auto;font-variant-numeric:tabular-nums;}
+.m-prod-total{font:800 14px var(--font);color:#0f1720;white-space:nowrap;}
+.m-prod-caret{color:#8a96a4;font-size:14px;line-height:1;margin-left:2px;}
+.m-prod-row.is-open .m-prod-caret{transform:rotate(180deg);}
+.m-prod-row .m-prod-tag-row{margin-top:6px;display:flex;flex-wrap:wrap;gap:5px;}
+.m-prod-tag{
+  display:inline-flex;align-items:center;height:20px;padding:0 8px;
+  font:700 10.5px var(--font);letter-spacing:.02em;
+}
+.m-prod-tag.blue{background:#eaf0f5;border:1px solid #b1bfcd;color:#37496b;}
+.m-prod-tag.amber{background:#f3e3a8;border:1px solid #b9954f;color:#6a4400;}
+.m-prod-tag.red{background:#f1c8c0;border:1px solid #b45c52;color:#6f1a13;}
+
+/* Detail grid (open product) */
+.m-prod-detail{
+  display:grid;grid-template-columns:1fr 1fr;gap:8px;
+  margin-top:10px;
+}
+.m-prod-detail-cell{
+  border:1px solid var(--line-soft);background:#fbfcfd;
+  padding:8px 10px 7px;display:flex;flex-direction:column;gap:2px;
+}
+.m-prod-detail-cell .m-label{margin-bottom:2px;}
+.m-prod-detail-cell .m-val{font:800 13px var(--font);color:#1b2230;}
+.m-prod-detail-cell .m-val-mini{font:600 11px var(--font);color:#3d4450;}
+.m-prod-detail-cell.m-prod-input{padding:0;}
+.m-prod-detail-cell.m-prod-input .m-label{margin:7px 10px 0;}
+.m-prod-detail-cell.m-prod-input input{
+  border:0;background:transparent;width:100%;
+  padding:0 10px 8px;font:800 13.5px var(--font);color:#1b2230;outline:none;
+  font-variant-numeric:tabular-nums;
+}
+.m-prod-detail-cell.m-prod-input input.warn{color:#7a4800;}
+.m-base-iva{font:700 9.5px var(--mono);color:#c98a17;margin-right:4px;}
+
+.m-prod-row:not(.is-open) .m-prod-detail{display:none;}
+
+/* IVA toggle row */
+.m-iva-row{
+  display:flex;align-items:center;gap:10px;padding:9px 12px;
+  background:linear-gradient(180deg,#f8fafb,#eef2f5);
+  border-top:1px solid var(--line2);
+  font-size:12.5px;color:#3d4450;
+}
+.m-toggle{
+  width:34px;height:18px;border:1px solid #7c848e;background:linear-gradient(#c2cad6,#e5eaf1);
+  position:relative;display:inline-block;flex:0 0 34px;
+}
+.m-toggle::after{
+  content:"";position:absolute;top:1px;left:1px;width:13px;height:13px;
+  border:1px solid #647180;background:linear-gradient(#fff,#dadee0);
+}
+.m-toggle.on{background:linear-gradient(180deg,#8bbb55,#5e9b2d);border-color:#274d14;}
+.m-toggle.on::after{left:18px;}
+.m-iva-label{font-weight:700;color:#1b2230;}
+.m-iva-muted{color:#6c7480;font-size:11.5px;}
+
+/* Totals (stacked rows) */
+.m-totals{display:flex;flex-direction:column;border-top:1px solid var(--line2);background:#fff;}
+.m-totals-row{
+  display:flex;align-items:baseline;justify-content:space-between;
+  padding:10px 13px;border-bottom:1px solid var(--line-divider);
+  font:600 13px var(--font);color:#3d4450;
+}
+.m-totals-row b{color:#1b2230;font-weight:700;font-variant-numeric:tabular-nums;}
+.m-totals-row .muted{color:#98a1ac;}
+.m-totals-row.is-total{
+  background:linear-gradient(180deg,#e8edf1,#d8e1e8);
+  border-top:1px solid var(--line2);border-bottom:0;
+  padding:13px 13px;
+}
+.m-totals-row.is-total span:first-child{font:800 11.5px var(--font);text-transform:uppercase;letter-spacing:.1em;color:#1b2230;}
+.m-totals-row.is-total b{font:800 19px/1 var(--font);color:#0f1720;}
+
+/* Alert cards */
+.m-alert{
+  background:#fff;border:1px solid var(--line-soft);border-left-width:3px;
+  display:flex;gap:12px;align-items:flex-start;padding:11px 13px;
+  font-size:12.5px;color:#3d4450;line-height:1.5;
+}
+.m-alert.amber{border-left-color:var(--amber);}
+.m-alert.red{border-left-color:var(--red);}
+.m-alert-ico{
+  width:26px;height:26px;flex:0 0 26px;border-radius:50%;
+  display:grid;place-items:center;font-weight:700;
+}
+.m-alert.amber .m-alert-ico{background:#f3e3a8;border:1px solid #b9954f;color:#5a3800;}
+.m-alert.red .m-alert-ico{background:#f1c8c0;border:1px solid #b45c52;color:#641818;}
+.m-alert-title{font:800 13px var(--font);color:#1b2230;margin-bottom:3px;}
+.m-alert-body{font-size:12px;color:#46515e;}
+.m-alert-body strong{color:#1b2230;font-weight:800;}
+
+/* ─────────────── Bottom action bar ─────────────── */
+.m-bottombar{
+  flex:0 0 auto;
+  display:flex;gap:8px;padding:10px;
+  background:#dce0e5;
+  border-top:1px solid var(--line);
+  box-shadow:0 -2px 6px rgba(0,0,0,.06);
+}
+.m-btn{
+  flex:1;height:44px;
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;
+  font:800 14px var(--font);letter-spacing:.01em;
+  border:1px solid var(--line2);
+  background:linear-gradient(180deg,#ffffff 0%,#f2f5f7 42%,#e7ebef 64%,#d8dee4 78%,#c8d0d8 100%);
+  color:#1c2028;
+  box-shadow:0 0 0 1px #d7dde4 inset,0 1px #ffffff inset,0 -1px #b4bcc6 inset;
+  cursor:default;
+}
+.m-btn.m-btn-primary{
+  flex:2;
+  border:1px solid #274d14;
+  background:linear-gradient(180deg,#a7d06f 0%,#8bbb55 38%,#6fa83b 62%,#568f2b 78%,#2f5f18 100%);
+  color:#fff;
+  box-shadow:0 1px rgba(255,255,255,.28) inset,0 -1px rgba(0,0,0,.22) inset;
+}
+</style>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Agroventas">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<script>if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js'));</script>
+</head>
+<body>
+<div class="m-app" id="mApp">
+
+  <!-- Sidebar (off-canvas) -->
+  <aside class="side">
+<div class="ws">
+<svg aria-label="Agroventas" class="ws-logo" role="img" viewBox="0 0 64 64">
+<defs>
+<linearGradient gradientUnits="userSpaceOnUse" id="agvLogo" x1="0" x2="0" y1="4" y2="60">
+<stop stop-color="#89bf55"></stop>
+<stop offset=".52" stop-color="#5e9b2d"></stop>
+<stop offset="1" stop-color="#3f731f"></stop>
+</linearGradient>
+</defs>
+<path d="M32 6 57 51c-8.7-3.2-16.8-4.8-25-4.8S15.7 47.8 7 51L32 6Z" fill="url(#agvLogo)"></path>
+<path d="M31.5 34 21.8 49c6.5-.9 13-.9 19.5 0L31.5 34Z" fill="#11161d" opacity=".96"></path>
+<circle cx="32" cy="25" fill="#11161d" opacity=".96" r="5.2"></circle>
+<path d="M7 54c16.2-5.8 34-5.8 50 0-17.4-2.3-32.6-2.3-50 0Z" fill="url(#agvLogo)"></path>
+</svg>
+<div class="ws-copy">
+<div class="ws-n">Agroventas</div>
+<div class="ws-e">SOFTWARE • AGROINSUMOS S.A.S</div>
+</div>
+<svg class="ws-chev" fill="none" height="10" viewBox="0 0 12 12" width="10">
+<path d="M3 4.5L6 2L9 4.5M3 7.5L6 10L9 7.5" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path>
+</svg>
+</div>
+<div class="side-search">
+<svg fill="none" height="11" viewBox="0 0 12 12" width="11">
+<circle cx="5" cy="5" r="3" stroke="currentColor" stroke-width="1.3"></circle>
+<path d="M7.5 7.5L10 10" stroke="currentColor" stroke-linecap="round" stroke-width="1.3"></path>
+</svg>
+Buscar…<span class="kbd">Ctrl+K</span>
+</div>
+<div class="side-scroll">
+<div class="ss"><span>Operaciones</span></div>
+<ul class="navlist">
+<li><a class="nav" href="Vista general.html">
+<svg fill="none" viewBox="0 0 15 15">
+<rect height="5" stroke="currentColor" stroke-width="1.2" width="5" x="2" y="2"></rect>
+<rect height="5" stroke="currentColor" stroke-width="1.2" width="5" x="8" y="2"></rect>
+<rect height="5" stroke="currentColor" stroke-width="1.2" width="5" x="2" y="8"></rect>
+<rect height="5" stroke="currentColor" stroke-width="1.2" width="5" x="8" y="8"></rect>
+</svg>
+Vista General
+</a></li>
+<li><a class="nav active" href="Pedido.html">
+<svg fill="none" viewBox="0 0 15 15">
+<rect height="11" stroke="currentColor" stroke-width="1.2" width="10" x="2.5" y="2"></rect>
+<path d="M5 5.5h5M5 7.5h5M5 9.5h3" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+</svg>
+Pedidos <span class="pill">14 nuevo</span>
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<rect height="9" stroke="currentColor" stroke-width="1.2" width="10" x="2.5" y="3"></rect>
+<path d="M5 2v2M10 2v2" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+<path d="M5 7.5h5M5 9.5h3" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+</svg>
+Cotizaciones
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<path d="M2.5 5.5L7.5 3L12.5 5.5V11.5L7.5 14L2.5 11.5V5.5Z" stroke="currentColor" stroke-width="1.2"></path>
+<path d="M7.5 3v11M2.5 5.5l5 3 5-3" stroke="currentColor" stroke-width="1.1"></path>
+</svg>
+Inventario <span class="cnt">2.4k</span>
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<path d="M7.5 2L13 4V7c0 3.5-2.5 5.5-5.5 6C2.5 12.5 2 9 2 7V4L7.5 2Z" stroke="currentColor" stroke-width="1.2"></path>
+<path d="M5.5 7l1.5 1.5 2.5-2.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"></path>
+</svg>
+Trazabilidad
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<path d="M2 11.5l3.5-5 2.5 2.5 2.5-4L13 8" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"></path>
+<rect height="12" stroke="currentColor" stroke-width="1.1" width="12" x="1.5" y="1.5"></rect>
+</svg>
+Reportes <span class="beta-tag">BETA</span>
+</a></li>
+</ul>
+<div class="ss"><span>Facturación</span></div>
+<ul class="navlist">
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<path d="M3 2h9v11H3V2Z" stroke="currentColor" stroke-width="1.2"></path>
+<path d="M5 5.5h5M5 7.5h5M5 9.5h3" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+</svg>
+Facturación
+</a></li>
+<li><a class="nav" href="Despacho.html">
+<svg fill="none" viewBox="0 0 15 15">
+<rect height="5.5" stroke="currentColor" stroke-width="1.2" width="8.5" x="1.5" y="6"></rect>
+<path d="M10 7.5l3 1.2v2.8h-3V7.5Z" stroke="currentColor" stroke-width="1.2"></path>
+<circle cx="4" cy="12.2" r="1.2" stroke="currentColor" stroke-width="1.1"></circle>
+<circle cx="11.5" cy="12.2" r="1.2" stroke="currentColor" stroke-width="1.1"></circle>
+</svg>
+Despacho <span class="live-dot"></span>
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<path d="M2 10.5h11M4.5 10.5V5.5M7.5 10.5V3.5M10.5 10.5V7" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+</svg>
+Cartera
+</a></li>
+</ul>
+<div class="ss"><span>Bodegas activas</span></div>
+<ul class="navlist">
+<li class="pin"><span class="sw" style="background:#3c78cc;"></span>Bodega 01 <span class="pmeta">58</span></li>
+<li class="pin"><span class="sw" style="background:#c98a17;"></span>Bodega 02 <span class="pmeta">31</span></li>
+<li class="pin"><span class="sw" style="background:#e05030;"></span>Bodega 03 <span class="pmeta">24</span></li>
+<li class="pin"><span class="sw" style="background:#5e9b2d;"></span>Bodega 04 <span class="pmeta">12</span></li>
+</ul>
+<div class="ss"><span>Administración</span></div>
+<ul class="navlist">
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<circle cx="7.5" cy="5.5" r="2.5" stroke="currentColor" stroke-width="1.2"></circle>
+<path d="M2.5 13c0-2.76 2.24-5 5-5s5 2.24 5 5" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+</svg>
+Clientes
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<circle cx="7.5" cy="7.5" r="2" stroke="currentColor" stroke-width="1.2"></circle>
+<path d="M7.5 2v1.5M7.5 11.5V13M2 7.5h1.5M11.5 7.5H13" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+<path d="M4.2 4.2l1.1 1.1M9.7 9.7l1.1 1.1M4.2 10.8l1.1-1.1M9.7 5.3l1.1-1.1" stroke="currentColor" stroke-linecap="round" stroke-width="1.1"></path>
+</svg>
+Configuración
+</a></li>
+<li><a class="nav" href="Auditoria.html">
+<svg fill="none" viewBox="0 0 15 15">
+<path d="M7.5 2L13 4.5V8c0 3-2.5 5-5.5 5S2 11 2 8V4.5L7.5 2Z" stroke="currentColor" stroke-width="1.2"></path>
+<path d="M5 7.5l1.5 1.5 3-3" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.2"></path>
+</svg>
+Auditoría
+</a></li>
+<li><a class="nav" href="#">
+<svg fill="none" viewBox="0 0 15 15">
+<circle cx="7.5" cy="7.5" r="5" stroke="currentColor" stroke-width="1.2"></circle>
+<path d="M7.5 10V9c0-1 1-1.5 1-2.5a1.5 1.5 0 00-3 0" stroke="currentColor" stroke-linecap="round" stroke-width="1.2"></path>
+<circle cx="7.5" cy="11" fill="currentColor" r=".6"></circle>
+</svg>
+Ayuda y Docs
+</a></li>
+</ul>
+</div>
+<div class="side-foot">
+<div class="info-card">
+<div class="info-top">
+<div class="info-mark">
+<svg fill="none" height="13" viewBox="0 0 16 16" width="13">
+<path d="M8 1.5L14 4.5V8.5C14 12 11 14 8 14.5C5 14 2 12 2 8.5V4.5L8 1.5Z" stroke="currentColor" stroke-width="1.4"></path>
+<path d="M5 8l2 2 4-3.5" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.4"></path>
+</svg>
+</div>
+<div>
+<div class="info-title">Estado Del Sistema</div>
+<div class="info-sub">en línea</div>
+</div>
+</div>
+<div class="info-stats">
+<div class="info-stat"><small>Pedidos</small><b>14</b></div>
+<div class="info-stat"><small>Stock</small><b>2.4k</b></div>
+<div class="info-stat"><small>Sync</small><b style="color:#60b840;">OK</b></div>
+</div>
+<div class="info-note">
+<span class="info-dot"></span>Dispatch board estable · sync 14:32
+</div>
+</div>
+</div>
+</aside>
+
+  <!-- Overlay to dismiss sidebar -->
+  <div class="m-overlay" id="mOverlay" aria-hidden="true"></div>
+
+  <!-- Mobile header -->
+  <header class="m-header" role="banner">
+    <button class="m-burger" id="mBurger" aria-label="Abrir menú" type="button">☰</button>
+    <div class="page-crumbs" aria-label="Ruta de navegación">
+      <span class="okmark">✓</span>
+      <span class="sep">/</span>
+      <span class="crumb">Pedidos</span>
+      <span class="sep">/</span>
+      <span class="here">Nueva Orden</span>
+    </div>
+    <div class="m-header-actions">
+      <button class="icon-btn" type="button" aria-label="Notificaciones">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+          <path d="M8 2a5 5 0 00-5 5v3l-1 1.5h12L13 10V7a5 5 0 00-5-5Z" stroke="currentColor" stroke-linejoin="round" stroke-width="1.4"></path>
+          <path d="M6.5 13.5a1.5 1.5 0 003 0" stroke="currentColor" stroke-linecap="round" stroke-width="1.4"></path>
+        </svg>
+        <span class="dot-alert"></span>
+      </button>
+      <div class="av-mini" title="Juan Eduardo — Admin">JE</div>
+    </div>
+  </header>
+
+  <!-- Body -->
+  <main class="m-body" role="main">
+
+    <!-- Cliente y Destino -->
+    <section class="m-card">
+      <div class="m-card-head">
+        <div>
+          <h3>Cliente y Destino</h3>
+          <div class="sub">Datos del destinatario del pedido</div>
+        </div>
+      </div>
+      <div class="m-card-body">
+        <div class="m-field-group">
+          <div>
+            <div class="m-label">Cliente</div>
+            <div class="m-ccip">
+              <svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <circle cx="5" cy="5" r="3.5" stroke="currentColor" stroke-width="1.2"/>
+                <path d="M7.7 7.7L10 10" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+              <b>NIT&nbsp;890.317.016</b>
+              <span class="sep">·</span>Agropecuaria del Valle S.A.<span class="sep">·</span>Risaralda Norte
+              <span class="cx" aria-hidden="true">×</span>
+            </div>
+          </div>
+          <div>
+            <div class="m-label">Destino de entrega</div>
+            <select class="m-select">
+              <option selected>Finca La Esperanza — Vereda El Roble, Pereira</option>
+              <option>Finca Las Palmas — Vereda San Isidro, Pereira</option>
+              <option>Bodega Central — Av. 30 de Agosto, Pereira</option>
+              <option>Finca El Porvenir — Vereda Caimalito, Pereira</option>
+            </select>
+            <div class="m-field-hint">7 destinos disponibles para este cliente</div>
+          </div>
+          <div>
+            <div class="m-label">Fecha de entrega solicitada</div>
+            <div class="m-date-row">
+              <input class="m-input" type="text" value="lun, 25 may 2026" readonly/>
+              <button class="m-date-btn" type="button" aria-label="Abrir calendario">
+                <svg width="16" height="16" viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                  <rect x="1.5" y="2.5" width="11" height="10" stroke="currentColor" stroke-width="1.3"/>
+                  <path d="M4 1.5v2M10 1.5v2M1.5 6h11" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+          <div>
+            <div class="m-label">Observaciones (opcional)</div>
+            <textarea class="m-textarea" placeholder="Instrucciones especiales de entrega, referencias, etc."></textarea>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Productos del Pedido -->
+    <section class="m-card">
+      <div class="m-card-head">
+        <div>
+          <h3>Productos del Pedido</h3>
+          <div class="sub">5 productos seleccionados</div>
+        </div>
+        <span class="m-prod-head-badge"><span class="dot"></span>En edición</span>
+      </div>
+
+      <div class="m-prod-toolbar">
+        <input class="m-input" type="text" placeholder="Buscar producto…"/>
+        <button class="fchip" type="button">Grupos</button>
+        <button class="fchip" type="button">Categ.</button>
+        <button class="fchip" type="button">Prov.</button>
+        <button class="fchip icon" type="button" aria-label="Más filtros">≡</button>
+      </div>
+
+      <div class="m-prod-list" id="mProdList">
+
+        <!-- DUAL GOLD — open by default -->
+        <article class="m-prod-row is-open" data-prod="dual-gold">
+          <header class="m-prod-row-head">
+            <div class="m-prod-row-main">
+              <span class="m-prod-name">DUAL GOLD 960 EC X 20</span>
+              <span class="m-prod-meta">100001 · SYNGENTA S.A. · HERBICIDAS</span>
+            </div>
+            <div class="m-prod-row-right">
+              <span class="m-prod-total">$19.800.000</span>
+              <span class="m-prod-caret">^</span>
+            </div>
+          </header>
+          <div class="m-prod-detail">
+            <div class="m-prod-detail-cell">
+              <div class="m-label">Grupo</div>
+              <div class="m-val">HERBICIDAS</div>
+            </div>
+            <div class="m-prod-detail-cell">
+              <div class="m-label">Unidad</div>
+              <div class="m-val">LITROS</div>
+            </div>
+            <div class="m-prod-detail-cell">
+              <div class="m-label">Stock</div>
+              <div class="m-val">35</div>
+            </div>
+            <div class="m-prod-detail-cell">
+              <div class="m-label">Precio base</div>
+              <div class="m-val"><span class="m-base-iva">+5%</span>$1.980.000</div>
+            </div>
+            <div class="m-prod-detail-cell m-prod-input">
+              <div class="m-label">Precio</div>
+              <input type="text" value="$1.980.000"/>
+            </div>
+            <div class="m-prod-detail-cell m-prod-input">
+              <div class="m-label">Cantidad</div>
+              <input type="number" value="10" min="1"/>
+            </div>
+          </div>
+        </article>
+
+        <!-- ANTRACOL — collapsed -->
+        <article class="m-prod-row" data-prod="antracol">
+          <header class="m-prod-row-head">
+            <div class="m-prod-row-main">
+              <span class="m-prod-name">ANTRACOL WP 70 X 400</span>
+              <span class="m-prod-meta">100132 · BAYER S.A. · FUNGICIDAS</span>
+              <div class="m-prod-tag-row">
+                <span class="m-prod-tag blue">⚠ Precio especial</span>
+              </div>
+            </div>
+            <div class="m-prod-row-right">
+              <span class="m-prod-total">$500.000</span>
+              <span class="m-prod-caret">▾</span>
+            </div>
+          </header>
+          <div class="m-prod-detail">
+            <div class="m-prod-detail-cell"><div class="m-label">Grupo</div><div class="m-val">FUNGICIDAS</div></div>
+            <div class="m-prod-detail-cell"><div class="m-label">Unidad</div><div class="m-val">GRAMOS</div></div>
+            <div class="m-prod-detail-cell"><div class="m-label">Stock</div><div class="m-val">51</div></div>
+            <div class="m-prod-detail-cell"><div class="m-label">Precio base</div><div class="m-val" style="text-decoration:line-through;color:#98a1ac;">$28.500</div></div>
+            <div class="m-prod-detail-cell m-prod-input"><div class="m-label">Precio</div><input type="text" value="$25.000" class="warn"/></div>
+            <div class="m-prod-detail-cell m-prod-input"><div class="m-label">Cantidad</div><input type="number" value="20" min="1"/></div>
+          </div>
+        </article>
+
+        <!-- AUDAX — collapsed -->
+        <article class="m-prod-row" data-prod="audax">
+          <header class="m-prod-row-head">
+            <div class="m-prod-row-main">
+              <span class="m-prod-name">AUDAX FS 600 X CC</span>
+              <span class="m-prod-meta">100229 · BAYER S.A. · INSECTICIDAS</span>
+            </div>
+            <div class="m-prod-row-right">
+              <span class="m-prod-total">$155.000</span>
+              <span class="m-prod-caret">▾</span>
+            </div>
+          </header>
+          <div class="m-prod-detail">
+            <div class="m-prod-detail-cell"><div class="m-label">Grupo</div><div class="m-val">INSECTICIDAS</div></div>
+            <div class="m-prod-detail-cell"><div class="m-label">Unidad</div><div class="m-val">CC</div></div>
+            <div class="m-prod-detail-cell"><div class="m-label">Stock</div><div class="m-val">5.848</div></div>
+            <div class="m-prod-detail-cell"><div class="m-label">Precio base</div><div class="m-val"><span class="m-base-iva">+16%</span>$310</div></div>
+            <div class="m-prod-detail-cell m-prod-input"><div class="m-label">Precio</div><input type="text" value="$310"/></div>
+            <div class="m-prod-detail-cell m-prod-input"><div class="m-label">Cantidad</div><input type="number" value="500" min="1"/></div>
+          </div>
+        </article>
+
+        <!-- COSMO R — collapsed with red Sin stock tag -->
+        <article class="m-prod-row" data-prod="cosmo-r">
+          <header class="m-prod-row-head">
+            <div class="m-prod-row-main">
+              <span class="m-prod-name">COSMO R 14-8-19 X 12</span>
+              <span class="m-prod-meta">100365 · COSMOAGRO S.A. · FERTILIZANTES</span>
+              <div class="m-prod-tag-row">
+                <span class="m-prod-tag red">⚠ Sin stock</span>
+              </div>
+            </div>
+            <div class="m-prod-row-right">
+              <span class="m-prod-total">$324.000</span>
+              <span class="m-prod-caret">▾</span>
+            </div>
+          </header>
+          <div class="m-prod-detail">
+            <div class="m-prod-detail-cell"><div class="m-label">Grupo</div><div class="m-val">FERTILIZANTES</div></div>
+            <div class="m-prod-detail-cell"><div class="m-label">Unidad</div><div class="m-val">KILOGRAMOS</div></div>
+            <div class="m-prod-detail-cell"><div class="m-label">Stock</div><div class="m-val" style="color:#6f1a13;">1</div></div>
+            <div class="m-prod-detail-cell"><div class="m-label">Precio base</div><div class="m-val">$108.000</div></div>
+            <div class="m-prod-detail-cell m-prod-input"><div class="m-label">Precio</div><input type="text" value="$108.000"/></div>
+            <div class="m-prod-detail-cell m-prod-input"><div class="m-label">Cantidad</div><input type="number" value="3" min="1" class="warn"/></div>
+          </div>
+        </article>
+
+        <!-- COSMO-OIL — collapsed with amber Stock bajo tag -->
+        <article class="m-prod-row" data-prod="cosmo-oil">
+          <header class="m-prod-row-head">
+            <div class="m-prod-row-main">
+              <span class="m-prod-name">COSMO-OIL EO X 200</span>
+              <span class="m-prod-meta">100318 · COSMOAGRO S.A. · COADYUDANTES</span>
+              <div class="m-prod-tag-row">
+                <span class="m-prod-tag amber">Stock bajo</span>
+              </div>
+            </div>
+            <div class="m-prod-row-right">
+              <span class="m-prod-total">$3.150.000</span>
+              <span class="m-prod-caret">▾</span>
+            </div>
+          </header>
+          <div class="m-prod-detail">
+            <div class="m-prod-detail-cell"><div class="m-label">Grupo</div><div class="m-val">COADYUDANTES</div></div>
+            <div class="m-prod-detail-cell"><div class="m-label">Unidad</div><div class="m-val">LITROS</div></div>
+            <div class="m-prod-detail-cell"><div class="m-label">Stock</div><div class="m-val">3</div></div>
+            <div class="m-prod-detail-cell"><div class="m-label">Precio base</div><div class="m-val">$3.150.000</div></div>
+            <div class="m-prod-detail-cell m-prod-input"><div class="m-label">Precio</div><input type="text" value="$3.150.000"/></div>
+            <div class="m-prod-detail-cell m-prod-input"><div class="m-label">Cantidad</div><input type="number" value="1" min="1"/></div>
+          </div>
+        </article>
+
+      </div>
+
+      <!-- IVA toggle row -->
+      <div class="m-iva-row">
+        <span class="m-toggle on" id="mIvaToggle" role="switch" aria-checked="true"></span>
+        <span class="m-iva-label">IVA activado</span>
+        <span class="m-iva-muted">— IVA 5% aplicado</span>
+      </div>
+
+      <!-- Totals -->
+      <div class="m-totals">
+        <div class="m-totals-row"><span>Subtotal</span><b>$23.929.000</b></div>
+        <div class="m-totals-row"><span>IVA (5%)</span><b>$1.196.450</b></div>
+        <div class="m-totals-row"><span>Descuento contado</span><span class="muted">—</span></div>
+        <div class="m-totals-row is-total"><span>Total</span><b>$25.125.450</b></div>
+      </div>
+    </section>
+
+    <!-- Alerts -->
+    <section class="m-alert amber">
+      <div class="m-alert-ico" aria-hidden="true">⚠</div>
+      <div>
+        <div class="m-alert-title">Requiere validación de facturación</div>
+        <div class="m-alert-body"><strong>ANTRACOL WP 70 X 400:</strong> precio <strong>$25.000</strong> está por debajo del precio base <strong>$28.500</strong>. El pedido quedará en cola de validación antes de ser facturado.</div>
+      </div>
+    </section>
+
+    <section class="m-alert red">
+      <div class="m-alert-ico" aria-hidden="true">×</div>
+      <div>
+        <div class="m-alert-title">Pedido parcialmente bloqueado</div>
+        <div class="m-alert-body"><strong>COSMO R 14-8-19 X 12:</strong> solicitadas <strong>3 unidades</strong> · disponible <strong>1 unidad</strong>. El pedido se facturará cuando ingrese el inventario (cola FIFO).</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom sticky action bar -->
+  <footer class="m-bottombar">
+    <button class="m-btn" type="button">Cotización</button>
+    <button class="m-btn m-btn-primary" type="button">+ Crear pedido</button>
+  </footer>
+
+</div>
+
+<script>
+(function(){
+  var app = document.getElementById('mApp');
+  var burger = document.getElementById('mBurger');
+  var overlay = document.getElementById('mOverlay');
+  function open(){ app.classList.add('is-open'); burger.setAttribute('aria-label','Cerrar menú'); }
+  function close(){ app.classList.remove('is-open'); burger.setAttribute('aria-label','Abrir menú'); }
+  burger.addEventListener('click', function(){ app.classList.contains('is-open') ? close() : open(); });
+  overlay.addEventListener('click', close);
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') close(); });
+
+  // Product accordion
+  document.querySelectorAll('.m-prod-row').forEach(function(row){
+    row.querySelector('.m-prod-row-head').addEventListener('click', function(){
+      var open = row.classList.contains('is-open');
+      // collapse all
+      document.querySelectorAll('.m-prod-row.is-open').forEach(function(o){ o.classList.remove('is-open'); o.querySelector('.m-prod-caret').textContent = '▾'; });
+      if (!open){ row.classList.add('is-open'); row.querySelector('.m-prod-caret').textContent = '^'; }
+    });
+  });
+
+  // IVA toggle
+  var t = document.getElementById('mIvaToggle');
+  t && t.addEventListener('click', function(){
+    var on = t.classList.toggle('on');
+    t.setAttribute('aria-checked', on ? 'true' : 'false');
+  });
+
+  // Client chip clear
+  document.querySelectorAll('.m-ccip .cx').forEach(function(x){
+    x.addEventListener('click', function(){ x.parentElement.style.display = 'none'; });
+  });
+})();
+</script>
+</body>
+</html>
